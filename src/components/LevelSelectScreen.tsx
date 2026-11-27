@@ -1,0 +1,119 @@
+import { t, type Locale } from '../game/systems/i18n';
+import { LEVELS_CATALOG, type PlayerProgressV1 } from '../game/systems/progress';
+
+interface LevelSelectScreenProps {
+  locale: Locale;
+  progress: PlayerProgressV1;
+  onSelectLevel1: () => void;
+  onBackHome: () => void;
+  onToggleMute: () => void;
+}
+
+function renderStars(count: number): string {
+  return '★'.repeat(count) + '☆'.repeat(Math.max(0, 3 - count));
+}
+
+export function LevelSelectScreen({
+  locale,
+  progress,
+  onSelectLevel1,
+  onBackHome,
+  onToggleMute,
+}: LevelSelectScreenProps) {
+  return (
+    <section
+      className="screen-overlay level-select-screen"
+      aria-label={t('levelSelect.title', undefined, locale)}
+    >
+      <header className="level-select-header">
+        <button
+          type="button"
+          className="icon-pill-btn"
+          onClick={onBackHome}
+          data-testid="level-select-back"
+        >
+          ← {t('levelSelect.back', undefined, locale)}
+        </button>
+        <h2 className="level-select-title">{t('levelSelect.title', undefined, locale)}</h2>
+        <button
+          type="button"
+          className="icon-pill-btn"
+          onClick={onToggleMute}
+          aria-pressed={progress.soundMuted}
+          aria-label={t(progress.soundMuted ? 'audio.unmute' : 'audio.mute', undefined, locale)}
+          data-testid="level-select-mute"
+        >
+          <span aria-hidden="true">{progress.soundMuted ? '🔇' : '🔊'}</span>
+        </button>
+      </header>
+
+      <div className="level-cards-grid" data-testid="level-cards-grid">
+        {LEVELS_CATALOG.map((level) => {
+          const saved = progress.levels[level.id];
+          const isUnlocked = level.unlockedInMvp;
+
+          return (
+            <article
+              key={level.id}
+              className={`level-card ${isUnlocked ? 'level-card--unlocked' : 'level-card--locked'}`}
+              data-testid={`level-card-${level.id}`}
+            >
+              <div className="level-card-top">
+                <span className="level-number">L{level.id}</span>
+                {isUnlocked && saved?.completed ? (
+                  <span className="level-completed-badge">
+                    {t('levelSelect.completed', undefined, locale)}
+                  </span>
+                ) : !isUnlocked ? (
+                  <span className="level-locked-badge">
+                    🔒 {t('levelSelect.locked', undefined, locale)}
+                  </span>
+                ) : null}
+              </div>
+
+              <h3 className="level-card-title">{t(level.titleKey, undefined, locale)}</h3>
+              <p className="level-card-subtitle">{t(level.subtitleKey, undefined, locale)}</p>
+
+              {isUnlocked ? (
+                <div className="level-card-footer">
+                  <div className="level-stats">
+                    <span
+                      className="level-stars"
+                      aria-label={t('complete.starsAria', { stars: saved?.bestStars ?? 0 }, locale)}
+                    >
+                      {renderStars(saved?.bestStars ?? 0)}
+                    </span>
+                    <span className="level-best-score">
+                      {saved
+                        ? t('levelSelect.bestScore', { score: saved.bestScore }, locale)
+                        : t('levelSelect.notPlayed', undefined, locale)}
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    className="primary-cta-btn primary-cta-btn--sm"
+                    onClick={onSelectLevel1}
+                    data-testid={`play-level-${level.id}`}
+                  >
+                    {t('levelSelect.playLevel', { id: level.id }, locale)}
+                  </button>
+                </div>
+              ) : (
+                <div className="level-card-footer">
+                  <button
+                    type="button"
+                    className="locked-cta-btn"
+                    disabled
+                    data-testid={`locked-level-${level.id}`}
+                  >
+                    {t('levelSelect.locked', undefined, locale)}
+                  </button>
+                </div>
+              )}
+            </article>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
