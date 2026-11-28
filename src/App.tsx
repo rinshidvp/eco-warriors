@@ -86,6 +86,7 @@ export function App() {
     setFeedback(null);
     setCompletion(null);
     setHud(null);
+    screenRef.current = 'level-select';
     setScreen('level-select');
     EventBus.emit('navigate-scene', { mode: 'menu' });
   };
@@ -94,6 +95,7 @@ export function App() {
     setFeedback(null);
     setCompletion(null);
     setHud(null);
+    screenRef.current = 'home';
     setScreen('home');
     EventBus.emit('navigate-scene', { mode: 'menu' });
   };
@@ -101,6 +103,7 @@ export function App() {
   const handleStartLevel1 = () => {
     setFeedback(null);
     setCompletion(null);
+    screenRef.current = 'level1';
     setScreen('level1');
     EventBus.emit('navigate-scene', { mode: 'level1' });
     EventBus.emit('level1-start', {});

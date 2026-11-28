@@ -108,12 +108,31 @@ export class Level1Scene extends Phaser.Scene {
       this.resizeObserver.observe(this.scale.parent);
     }
     if (typeof window !== 'undefined') {
+      let orientationTimer: number | null = null;
       const onWindowResize = () => {
         this.syncScaleToParent();
       };
+      const onOrientationChange = () => {
+        this.syncScaleToParent();
+        if (orientationTimer !== null) {
+          window.clearTimeout(orientationTimer);
+        }
+        orientationTimer = window.setTimeout(() => {
+          orientationTimer = null;
+          this.syncScaleToParent();
+        }, 150);
+      };
       window.addEventListener('resize', onWindowResize, { passive: true });
+      window.addEventListener('orientationchange', onOrientationChange, { passive: true });
+      window.visualViewport?.addEventListener('resize', onWindowResize, { passive: true });
       this.removeWindowResizeListener = () => {
         window.removeEventListener('resize', onWindowResize);
+        window.removeEventListener('orientationchange', onOrientationChange);
+        window.visualViewport?.removeEventListener('resize', onWindowResize);
+        if (orientationTimer !== null) {
+          window.clearTimeout(orientationTimer);
+          orientationTimer = null;
+        }
       };
     }
     this.createUnniKuttan();
