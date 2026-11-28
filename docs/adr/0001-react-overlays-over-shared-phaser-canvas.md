@@ -19,3 +19,9 @@
 
 - **Positive:** Zero flicker transitioning from Home → Level Select → Level 1; effortless DOM accessibility (ARIA labels, Playwright selectors, screen-reader friendliness) and future Malayalam Unicode font rendering (which is far cleaner in DOM/CSS than in Phaser bitmap/canvas text).
 - **Trade-off:** Pointer events on React overlays must use `pointer-events: none` on passive HUD wrappers and `pointer-events: auto` only on interactive buttons/modals so they never block Phaser touch dragging on the canvas.
+
+## Addendum (2026-11-28): Full-Bleed HiDPI (`DPR ≤ 2×`) Canvas + Centered `1280×720` Safe Playfield
+
+- **Update:** Switched `createGameConfig` from `Phaser.Scale.FIT` to `Phaser.Scale.NONE` with `zoom: 1 / getRenderDpr()` and DPR-scaled backing dimensions (`Math.round(cssWidth * dpr) × Math.round(cssHeight * dpr)`), synced via `ResizeObserver` on `.game-container` (cleaned up on `SHUTDOWN`). Wide mobile landscape phones (`19.5:9` / `20:9`, e.g. `844×390` and `915×412`) render crisp full-bleed park layers at up to `2×` physical resolution with zero pillarbox bars.
+- **Safe Playfield Camera:** `Level1Scene` computes `computePlayfieldCamera(scale.width, scale.height, 1280, 720)` on `create()` and parent resize, applying `camera.setZoom(zoom)` and `camera.centerOn(640, 360)`. All gameplay entities, hitboxes, drop zones, and drag clamping remain in canonical `1280×720` logical coordinates while `bg_sky`, `bg_clouds`, `bg_trees_mid`, and `bg_grass_ground` extend dynamically across the bleed wings.
+- **HiDPI Text:** `Phaser.Text` instances render with `resolution: getRenderDpr()` (capped at `≤ 2×` via `clampDpr`) for sharp legibility on budget and flagship phones alike.

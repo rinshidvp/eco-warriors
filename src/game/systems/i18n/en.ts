@@ -51,48 +51,55 @@ export const en = {
   // Waste Items & Educational / Child-Safety Hints (docs/WASTE_RULES.md)
   'item.banana_peel.name': 'Banana Peel',
   'item.banana_peel.hint':
-    'Fruit peels rot naturally—compost them in Biodegradable instead of mixing with plastic!',
+    'Fruit peels go in Biodegradable! They turn into rich compost for plants.',
 
   'item.veg_scraps.name': 'Vegetable Scraps',
   'item.veg_scraps.hint':
-    'Kitchen vegetable scraps belong in Biodegradable to make rich compost for plants!',
+    'Kitchen veggie scraps belong in Biodegradable to feed plants as compost!',
 
   'item.dry_leaves.name': 'Dry Leaves',
   'item.dry_leaves.hint':
-    'Dry leaves belong in Biodegradable—great for mulching or composting at source!',
+    'Dry leaves go in Biodegradable—great for garden mulch and compost!',
 
   'item.pet_bottle.name': 'Plastic Water Bottle',
   'item.pet_bottle.hint':
-    'Rinse and dry plastic bottles for the Plastic bin and Haritha Karma Sena. Never burn plastic!',
+    'Rinse and dry bottles for the Plastic bin. Never burn plastic!',
 
   'item.chip_wrapper.name': 'Chip Wrapper',
   'item.chip_wrapper.hint':
-    'Shake clean and dry plastic wrappers for the Plastic bin during monthly HKS collection.',
+    'Shake clean and dry wrappers for the Plastic bin for Haritha Karma Sena!',
 
   'item.milk_packet.name': 'Milk Packet',
   'item.milk_packet.hint':
-    'Rinse and dry milk packets completely for the Plastic bin so they stay clean for recycling!',
+    'Rinse and dry milk packets for the Plastic bin so they can be recycled!',
 
   'item.aa_battery.name': 'Used AA Battery',
   'item.aa_battery.hint':
-    'Batteries contain harmful metals—put in E-Waste & Hazard! Ask an adult to store them safely and never touch leaking batteries.',
+    'Batteries go in E-Waste & Hazard! Ask an adult to store safely—never touch leaking cells.',
 
   'item.medicine_strip.name': 'Expired Medicine Strip',
   'item.medicine_strip.hint':
-    'Expired medicines go in E-Waste & Hazard! Never open, swallow, or flush them—ask an adult to hand them over in special drives.',
+    'Expired medicines go in E-Waste & Hazard! Never open, swallow, or flush—ask an adult.',
 
   'item.glass_jar.name': 'Empty Glass Jar',
   'item.glass_jar.hint':
-    'Rinse empty jars for Glass & Metal drives. If glass ever breaks, never touch it with bare hands—ask an adult to sweep and pack it safely!',
+    'Rinse jars for Glass & Metal! If glass breaks, never touch with bare hands—ask an adult to sweep and pack it safely.',
 
   'item.tin_can.name': 'Tin Can',
   'item.tin_can.hint':
-    'Empty, rinsed tin and aluminium cans go in Glass & Metal for recycling!',
+    'Rinse empty tin cans and pop them in Glass & Metal for recycling!',
 
   // Unni Kuttan Praise
   'praise.great': 'Super sort! You are a true Eco Warrior!',
   'praise.awesome': 'Awesome job! Source segregation keeps Kerala clean!',
   'praise.spotOn': 'Spot on! Haritha Karma Sena would be proud!',
+  'praise.biodegradable': 'Yum for the garden! Organic waste makes rich compost!',
+  'praise.plastic': 'Clean & dry plastic! Haritha Karma Sena will recycle it!',
+  'praise.ewaste_hazardous': 'Safe choice! Keeping hazards separate protects soil & water!',
+  'praise.glass_metal': 'Sparkling sort! Glass & metal can be recycled again!',
+  'praise.streak3': '3 in a row! Super Eco Warrior!',
+  'praise.streak5': '5 in a row! Kerala shines!',
+  'praise.streak10': '10 in a row! Perfect Bin Master!',
 
   // Pause Modal
   'pause.title': 'Game Paused',

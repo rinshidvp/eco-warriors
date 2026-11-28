@@ -23,7 +23,7 @@ describe('i18n', () => {
   it('enforces mandatory child-safety guidance on aa_battery, medicine_strip, and glass_jar', () => {
     const batteryHint = t('item.aa_battery.hint').toLowerCase();
     expect(batteryHint).toContain('adult');
-    expect(batteryHint).toContain('leak');
+    expect(batteryHint).toMatch(/never.*leak/);
 
     const medicineHint = t('item.medicine_strip.hint').toLowerCase();
     expect(medicineHint).toContain('adult');
@@ -31,6 +31,28 @@ describe('i18n', () => {
 
     const glassHint = t('item.glass_jar.hint').toLowerCase();
     expect(glassHint).toContain('adult');
-    expect(glassHint).toContain('bare hands');
+    expect(glassHint).toMatch(/never.*bare hands/);
+    expect(glassHint).toContain('pack');
+  });
+
+  it('provides non-empty category-aware praise and streak cheer keys in English', () => {
+    const praiseKeys = [
+      'praise.biodegradable',
+      'praise.plastic',
+      'praise.ewaste_hazardous',
+      'praise.glass_metal',
+      'praise.streak3',
+      'praise.streak5',
+      'praise.streak10',
+    ] as const;
+
+    for (const key of praiseKeys) {
+      const text = t(key);
+      expect(text.trim().length).toBeGreaterThan(0);
+    }
+
+    expect(t('praise.streak3')).toContain('3');
+    expect(t('praise.streak5')).toContain('5');
+    expect(t('praise.streak10')).toContain('10');
   });
 });

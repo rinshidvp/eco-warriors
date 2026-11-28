@@ -48,5 +48,5 @@ Canonical terminology for **Eco Warriors**, aligned with `docs/WASTE_RULES.md` (
 |---|---|
 | **Pure Game System (`src/game/systems/`)** | Framework-agnostic TypeScript modules (scoring, lives, timer, wave queue, classification, i18n, persistence) with zero Phaser or DOM imports, tested deterministically via Vitest. |
 | **EventBus (`src/game/EventBus.ts`)** | Strictly typed pub/sub bridge (`GameEventMap`) used for all communication between Phaser scenes and React UI overlays. |
-| **Logical Coordinates (`1280×720`)** | Fixed 16:9 landscape coordinate space scaled via `Phaser.Scale.FIT` + `CENTER_BOTH` for consistent mobile layout across aspect ratios. |
+| **Logical Coordinates (`1280×720`)** | Fixed 16:9 landscape safe-playfield coordinate space centered inside a full-bleed DPR-scaled (`≤ 2×`) canvas so gameplay framing stays consistent while park layers bleed cleanly across wide mobile aspect ratios. |
 | **Copy Key (`i18n` Key)** | Typed string identifier (e.g., `level1.item.banana_peel.name`) resolved via `t(key, params)` from `src/game/systems/i18n/en.ts`, structured for drop-in Malayalam (`ml`) translation. |

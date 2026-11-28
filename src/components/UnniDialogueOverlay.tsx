@@ -13,7 +13,7 @@ export function UnniDialogueOverlay({ locale, feedback }: UnniDialogueOverlayPro
       ? `+${feedback.pointsDelta}`
       : feedback.pointsDelta < 0
         ? `${feedback.pointsDelta}`
-        : '0';
+        : '💡';
 
   return (
     <aside

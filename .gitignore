@@ -6,3 +6,5 @@ test-results
 *.log
 tasks/*.tasks.json
 tasks/*.progress.md
+
+.vercel

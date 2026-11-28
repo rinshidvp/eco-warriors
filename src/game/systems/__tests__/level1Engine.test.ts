@@ -156,4 +156,45 @@ describe('level1Engine', () => {
     expect(state.activeSlots.every((slot) => slot === null)).toBe(true);
     expect(state.queue).toHaveLength(0);
   });
+
+  it('tracks streak, returns category-aware praise, resets streak on wrong drop, and triggers streak cheers at 3, 5, and 10', () => {
+    let state = createLevel1State(makeSeededRng(42));
+    expect(state.streak).toBe(0);
+
+    // 1st correct drop -> streak 1 -> category-aware praise
+    const firstItem = state.activeSlots[0]!;
+    const firstBin = getWasteItem(firstItem).correctBin;
+    const r1 = evaluateDrop(state, firstItem, firstBin);
+    expect(r1.state.streak).toBe(1);
+    expect(r1.feedbackKey).toBe(`praise.${firstBin}`);
+    state = r1.state;
+
+    // Wrong drop -> streak resets to 0
+    const wrongItem = state.activeSlots[0]!;
+    const rWrong = evaluateDrop(state, wrongItem, getWrongBin(wrongItem));
+    expect(rWrong.state.streak).toBe(0);
+    expect(rWrong.feedbackKey).toBe(getWasteItem(wrongItem).hintKey);
+
+    // Fresh run for clean 10-in-a-row streak milestones (3, 5, 10)
+    let cleanState = createLevel1State(makeSeededRng(123));
+    const observedKeys: string[] = [];
+    for (let i = 1; i <= 10; i += 1) {
+      const nextItem = cleanState.activeSlots.find((id): id is WasteItemId => id !== null)!;
+      const bin = getWasteItem(nextItem).correctBin;
+      const res = evaluateDrop(cleanState, nextItem, bin);
+      expect(res.state.streak).toBe(i);
+      observedKeys.push(res.feedbackKey ?? '');
+      if (i === 3) {
+        expect(res.feedbackKey).toBe('praise.streak3');
+      } else if (i === 5) {
+        expect(res.feedbackKey).toBe('praise.streak5');
+      } else if (i === 10) {
+        expect(res.feedbackKey).toBe('praise.streak10');
+      } else {
+        expect(res.feedbackKey).toBe(`praise.${bin}`);
+      }
+      cleanState = res.state;
+    }
+    expect(observedKeys).toHaveLength(10);
+  });
 });

@@ -22,6 +22,7 @@ export interface Level1State {
   readonly timeRemaining: number;
   readonly sortedCount: number;
   readonly totalItems: number;
+  readonly streak: number;
   readonly activeSlots: readonly (WasteItemId | null)[];
   readonly queue: readonly WasteItemId[];
   readonly endReason: Level1EndReason | null;
@@ -38,11 +39,19 @@ export interface DropResult {
 
 export type RngFn = () => number;
 
-const PRAISE_KEYS: readonly TranslationKey[] = [
-  'praise.great',
-  'praise.awesome',
-  'praise.spotOn',
-];
+const CATEGORY_PRAISE_KEYS: Readonly<Record<BinId, TranslationKey>> = {
+  biodegradable: 'praise.biodegradable',
+  plastic: 'praise.plastic',
+  ewaste_hazardous: 'praise.ewaste_hazardous',
+  glass_metal: 'praise.glass_metal',
+};
+
+function selectCorrectPraiseKey(streak: number, binId: BinId): TranslationKey {
+  if (streak === 3) return 'praise.streak3';
+  if (streak === 5) return 'praise.streak5';
+  if (streak === 10) return 'praise.streak10';
+  return CATEGORY_PRAISE_KEYS[binId];
+}
 
 function shuffleItems(items: readonly WasteItemId[], rng: RngFn): WasteItemId[] {
   const arr = [...items];
@@ -73,6 +82,7 @@ export function createLevel1State(rng: RngFn = Math.random): Level1State {
     timeRemaining: LEVEL1_DURATION_SECONDS,
     sortedCount: 0,
     totalItems: WASTE_ITEMS.length,
+    streak: 0,
     activeSlots,
     queue,
     endReason: null,
@@ -130,7 +140,8 @@ export function evaluateDrop(
     const won = nextSortedCount >= state.totalItems;
     const nextStatus: Level1Status = won ? 'won' : 'playing';
     const nextStars = calculateStars({ won, lives: state.lives, score: nextScore });
-    const praiseKey: TranslationKey = PRAISE_KEYS[nextSortedCount % PRAISE_KEYS.length] ?? 'praise.great';
+    const nextStreak = state.streak + 1;
+    const praiseKey = selectCorrectPraiseKey(nextStreak, binId);
 
     return {
       state: {
@@ -138,6 +149,7 @@ export function evaluateDrop(
         status: nextStatus,
         score: nextScore,
         sortedCount: nextSortedCount,
+        streak: nextStreak,
         activeSlots: nextActiveSlots,
         queue: nextQueue,
         endReason: won ? 'completed' : null,
@@ -161,6 +173,7 @@ export function evaluateDrop(
       status: lost ? 'lost' : 'playing',
       score: nextScore,
       lives: nextLives,
+      streak: 0,
       endReason: lost ? 'out_of_lives' : null,
       stars: 0,
     },

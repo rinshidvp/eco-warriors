@@ -1,20 +1,29 @@
 import { expect, test, type CDPSession, type Page } from '@playwright/test';
+import { projectLogicalToViewport } from '../src/game/systems/viewportLayout';
 
 const GAME_WIDTH = 1280;
 const GAME_HEIGHT = 720;
 const SLOT_COORDS = [
-  { x: 360, y: 330 },
-  { x: 570, y: 355 },
-  { x: 790, y: 330 },
-  { x: 1010, y: 355 },
+  { x: 360, y: 322 },
+  { x: 570, y: 362 },
+  { x: 790, y: 322 },
+  { x: 1010, y: 362 },
 ] as const;
 const BIN_X = [260, 515, 770, 1025] as const;
 const BIN_Y = 585;
 
-const MOBILE_LANDSCAPE_VIEWPORTS = [
-  { name: '844x390', width: 844, height: 390 },
-  { name: '915x412', width: 915, height: 412 },
+const TEST_VIEWPORTS = [
+  { name: '1280x720', width: 1280, height: 720, isMobile: false, deviceScaleFactor: 1 },
+  { name: '844x390', width: 844, height: 390, isMobile: true, deviceScaleFactor: 2 },
+  { name: '915x412', width: 915, height: 412, isMobile: true, deviceScaleFactor: 3 },
 ] as const;
+
+function createScreenProjector(box: { x: number; y: number; width: number; height: number }) {
+  return (lx: number, ly: number) => {
+    const pt = projectLogicalToViewport(lx, ly, box.width, box.height, GAME_WIDTH, GAME_HEIGHT);
+    return { x: box.x + pt.x, y: box.y + pt.y };
+  };
+}
 
 async function dispatchTouchDrag(
   cdp: CDPSession,
@@ -106,15 +115,16 @@ async function assertLayoutHygiene(page: Page): Promise<void> {
   expect(report.sub12Texts).toEqual([]);
 }
 
-for (const vp of MOBILE_LANDSCAPE_VIEWPORTS) {
-  test.describe(`Mobile landscape touch & UI polish (${vp.name})`, () => {
+for (const vp of TEST_VIEWPORTS) {
+  test.describe(`Full-bleed touch & UI polish (${vp.name})`, () => {
     test.use({
       viewport: { width: vp.width, height: vp.height },
       hasTouch: true,
-      isMobile: true,
+      isMobile: vp.isMobile,
+      deviceScaleFactor: vp.deviceScaleFactor,
     });
 
-    test('verifies touch drag-and-drop hitboxes, zero scroll, tap-to-select, and UI layout hygiene', async ({
+    test('verifies full-bleed canvas, DPR backing buffer, touch drag-and-drop hitboxes, zero scroll, tap-to-select, live resize, and UI layout hygiene', async ({
       page,
     }) => {
       const consoleErrors: string[] = [];
@@ -129,6 +139,23 @@ for (const vp of MOBILE_LANDSCAPE_VIEWPORTS) {
       const canvas = page.locator('#game-container canvas');
       await expect(canvas).toBeVisible();
       await page.waitForTimeout(300);
+
+      // 0. Verify full-bleed canvas fills 100% of viewport with DPR-capped (<=2x) backing buffer
+      const initialBox = await canvas.boundingBox();
+      expect(initialBox).not.toBeNull();
+      expect(Math.abs(initialBox!.x)).toBeLessThanOrEqual(1);
+      expect(Math.abs(initialBox!.y)).toBeLessThanOrEqual(1);
+      expect(Math.abs(initialBox!.width - vp.width)).toBeLessThanOrEqual(1);
+      expect(Math.abs(initialBox!.height - vp.height)).toBeLessThanOrEqual(1);
+
+      const expectedDpr = Math.min(2, vp.deviceScaleFactor);
+      const backingSize = await page.evaluate(() => {
+        const c = document.querySelector('#game-container canvas') as HTMLCanvasElement | null;
+        return c ? { width: c.width, height: c.height } : null;
+      });
+      expect(backingSize).not.toBeNull();
+      expect(Math.abs(backingSize!.width - Math.round(vp.width * expectedDpr))).toBeLessThanOrEqual(2);
+      expect(Math.abs(backingSize!.height - Math.round(vp.height * expectedDpr))).toBeLessThanOrEqual(2);
 
       // 1. Verify touch-action: none and overscroll-behavior: none on canvas & root
       const touchCss = await page.evaluate(() => {
@@ -156,11 +183,7 @@ for (const vp of MOBILE_LANDSCAPE_VIEWPORTS) {
 
       const canvasBox = await canvas.boundingBox();
       expect(canvasBox).not.toBeNull();
-      const box = canvasBox!;
-      const toScreen = (lx: number, ly: number) => ({
-        x: box.x + (lx / GAME_WIDTH) * box.width,
-        y: box.y + (ly / GAME_HEIGHT) * box.height,
-      });
+      const toScreen = createScreenProjector(canvasBox!);
 
       const hudBox = await page.locator('.hud-bar').boundingBox();
       expect(hudBox).not.toBeNull();
@@ -219,7 +242,25 @@ for (const vp of MOBILE_LANDSCAPE_VIEWPORTS) {
       }));
       expect(afterTapHud).not.toEqual(beforeTapHud);
 
-      // 9. Pause modal layout check (if still playing)
+      // 9. Live viewport resize during gameplay keeps full-bleed canvas & DPR backing synced
+      if (vp.isMobile) {
+        const resizedW = vp.width === 844 ? 915 : 844;
+        const resizedH = vp.height === 390 ? 412 : 390;
+        await page.setViewportSize({ width: resizedW, height: resizedH });
+        await page.waitForTimeout(200);
+        const resizedBox = await canvas.boundingBox();
+        expect(resizedBox).not.toBeNull();
+        expect(Math.abs(resizedBox!.width - resizedW)).toBeLessThanOrEqual(1);
+        expect(Math.abs(resizedBox!.height - resizedH)).toBeLessThanOrEqual(1);
+        const resizedBacking = await page.evaluate(() => {
+          const c = document.querySelector('#game-container canvas') as HTMLCanvasElement | null;
+          return c ? { width: c.width, height: c.height } : null;
+        });
+        expect(Math.abs(resizedBacking!.width - Math.round(resizedW * expectedDpr))).toBeLessThanOrEqual(2);
+        expect(Math.abs(resizedBacking!.height - Math.round(resizedH * expectedDpr))).toBeLessThanOrEqual(2);
+      }
+
+      // 10. Pause modal layout check (if still playing)
       const completionVisible = await page.getByTestId('completion-modal').isVisible().catch(() => false);
       if (!completionVisible) {
         await page.getByTestId('hud-pause').tap();
@@ -230,6 +271,53 @@ for (const vp of MOBILE_LANDSCAPE_VIEWPORTS) {
         await assertLayoutHygiene(page);
       }
 
+      expect(consoleErrors).toEqual([]);
+    });
+
+    test('displays lightbulb badge (never "0") on wrong drop at 0 points', async ({ page }) => {
+      const consoleErrors: string[] = [];
+      page.on('console', (msg) => {
+        if (msg.type() === 'error') consoleErrors.push(msg.text());
+      });
+      page.on('pageerror', (err) => consoleErrors.push(err.message));
+
+      const cdp = await page.context().newCDPSession(page);
+      await page.goto('/');
+      await page.getByTestId('home-play').tap();
+      await page.getByTestId('play-level-1').tap();
+      await expect(page.getByTestId('hud-score')).toContainText('0');
+      await page.waitForTimeout(350);
+
+      const canvas = page.locator('#game-container canvas');
+      const box = (await canvas.boundingBox())!;
+      const toScreen = createScreenProjector(box);
+
+      let verifiedZeroWrongDrop = false;
+      for (let attempt = 0; attempt < 10; attempt += 1) {
+        const slot0 = toScreen(SLOT_COORDS[0].x, SLOT_COORDS[0].y);
+        const targetBin = toScreen(BIN_X[attempt % BIN_X.length]!, BIN_Y);
+        await dispatchTouchDrag(cdp, slot0.x, slot0.y, targetBin.x, targetBin.y);
+
+        const dialogue = page.getByTestId('unni-dialogue');
+        await expect(dialogue).toBeVisible({ timeout: 2000 });
+        const scoreText = (await page.getByTestId('hud-score').textContent()) ?? '';
+        if (/(?:^|\D)0\s*pts\b/.test(scoreText)) {
+          const deltaText = (await dialogue.locator('.unni-toast-delta').textContent())?.trim();
+          expect(deltaText).toBe('💡');
+          expect(deltaText).not.toBe('0');
+          verifiedZeroWrongDrop = true;
+          break;
+        }
+
+        // First drop happened to be correct (25% chance); restart level cleanly to get a 0-point wrong drop
+        await page.getByTestId('hud-pause').tap();
+        await expect(page.getByTestId('pause-modal')).toBeVisible();
+        await page.getByTestId('pause-restart').tap();
+        await expect(page.getByTestId('hud-score')).toContainText('0');
+        await page.waitForTimeout(350);
+      }
+
+      expect(verifiedZeroWrongDrop).toBe(true);
       expect(consoleErrors).toEqual([]);
     });
   });

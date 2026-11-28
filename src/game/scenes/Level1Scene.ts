@@ -1,8 +1,9 @@
 import Phaser from 'phaser';
 import { EventBus, type Level1HudSnapshot } from '../EventBus';
 import { SoundManager } from '../audio/SoundManager';
-import { GAME_HEIGHT, GAME_WIDTH } from '../config';
+import { GAME_HEIGHT, GAME_WIDTH, getRenderDpr } from '../config';
 import { t } from '../systems/i18n';
+import { computePlayfieldCamera } from '../systems/viewportLayout';
 import {
   createLevel1State,
   evaluateDrop,
@@ -17,6 +18,7 @@ import { BINS, getWasteItem, type BinId, type WasteItemId } from '../systems/was
 
 interface BinVisual {
   binId: BinId;
+  homeX: number;
   container: Phaser.GameObjects.Container;
   sprite: Phaser.GameObjects.Image;
   glow: Phaser.GameObjects.Ellipse;
@@ -37,10 +39,10 @@ interface WasteSpriteEntry {
 }
 
 const SLOT_COORDS: readonly { x: number; y: number }[] = [
-  { x: 360, y: 330 },
-  { x: 570, y: 355 },
-  { x: 790, y: 330 },
-  { x: 1010, y: 355 },
+  { x: 360, y: 322 },
+  { x: 570, y: 362 },
+  { x: 790, y: 322 },
+  { x: 1010, y: 362 },
 ];
 
 const BIN_X_POSITIONS: readonly number[] = [260, 515, 770, 1025];
@@ -73,14 +75,20 @@ export class Level1Scene extends Phaser.Scene {
   private timerEvent: Phaser.Time.TimerEvent | null = null;
   private completeEmitted = false;
 
+  private skyLayer: Phaser.GameObjects.Image | Phaser.GameObjects.Rectangle | null = null;
   private cloudsLayer: Phaser.GameObjects.TileSprite | null = null;
+  private treesLayer: Phaser.GameObjects.TileSprite | null = null;
+  private grassLayer: Phaser.GameObjects.TileSprite | Phaser.GameObjects.Rectangle | null = null;
   private bins = new Map<BinId, BinVisual>();
   private activeItems = new Map<WasteItemId, WasteSpriteEntry>();
+  private activePopups = new Set<Phaser.GameObjects.Text>();
   private selectedItemId: WasteItemId | null = null;
   private activeDragPointerId: number | null = null;
   private activeDragItemId: WasteItemId | null = null;
   private unniSprite: Phaser.GameObjects.Image | null = null;
   private unniPoseTimer: Phaser.Time.TimerEvent | null = null;
+  private resizeObserver: ResizeObserver | null = null;
+  private removeWindowResizeListener: (() => void) | null = null;
   private removeWindowUnlockListener: (() => void) | null = null;
   private unsubscribes: Array<() => void> = [];
 
@@ -89,8 +97,25 @@ export class Level1Scene extends Phaser.Scene {
   }
 
   create(): void {
-    this.input.dragDistanceThreshold = DRAG_DISTANCE_THRESHOLD_PX;
+    this.input.dragDistanceThreshold = DRAG_DISTANCE_THRESHOLD_PX * getRenderDpr();
     this.createParkParallax();
+    this.syncScaleToParent();
+    this.scale.on('resize', this.handleResize, this);
+    if (typeof ResizeObserver !== 'undefined' && this.scale.parent) {
+      this.resizeObserver = new ResizeObserver(() => {
+        this.syncScaleToParent();
+      });
+      this.resizeObserver.observe(this.scale.parent);
+    }
+    if (typeof window !== 'undefined') {
+      const onWindowResize = () => {
+        this.syncScaleToParent();
+      };
+      window.addEventListener('resize', onWindowResize, { passive: true });
+      this.removeWindowResizeListener = () => {
+        window.removeEventListener('resize', onWindowResize);
+      };
+    }
     this.createUnniKuttan();
     this.createBins();
     this.bindInputEvents();
@@ -124,11 +149,101 @@ export class Level1Scene extends Phaser.Scene {
     }
   }
 
+  private syncScaleToParent(): void {
+    const parent = this.scale.parent;
+    const cssWidth =
+      parent && parent.clientWidth > 0
+        ? parent.clientWidth
+        : typeof window !== 'undefined' && window.innerWidth > 0
+          ? window.innerWidth
+          : GAME_WIDTH;
+    const cssHeight =
+      parent && parent.clientHeight > 0
+        ? parent.clientHeight
+        : typeof window !== 'undefined' && window.innerHeight > 0
+          ? window.innerHeight
+          : GAME_HEIGHT;
+
+    const dpr = getRenderDpr();
+    const targetWidth = Math.round(cssWidth * dpr);
+    const targetHeight = Math.round(cssHeight * dpr);
+    const targetZoom = 1 / dpr;
+
+    if (Math.abs(this.scale.zoom - targetZoom) > 1e-4) {
+      this.scale.setZoom(targetZoom);
+    }
+    if (this.scale.width !== targetWidth || this.scale.height !== targetHeight) {
+      this.scale.resize(targetWidth, targetHeight);
+    }
+    if (this.game.canvas) {
+      this.game.canvas.style.width = `${cssWidth}px`;
+      this.game.canvas.style.height = `${cssHeight}px`;
+    }
+    this.scale.updateBounds();
+    this.input.dragDistanceThreshold = DRAG_DISTANCE_THRESHOLD_PX * dpr;
+    this.applyViewportLayout(this.scale.width, this.scale.height);
+  }
+
+  private handleResize(gameSize: Phaser.Structs.Size): void {
+    this.applyViewportLayout(gameSize.width, gameSize.height);
+  }
+
+  private applyViewportLayout(width: number, height: number): void {
+    const layout = computePlayfieldCamera(width, height, GAME_WIDTH, GAME_HEIGHT);
+    const cam = this.cameras.main;
+    if (cam) {
+      cam.setZoom(layout.zoom);
+      cam.centerOn(layout.centerX, layout.centerY);
+    }
+
+    const { viewWidth, viewHeight } = layout;
+
+    if (this.skyLayer) {
+      this.skyLayer.setPosition(layout.centerX, layout.centerY);
+      this.skyLayer.setDisplaySize(viewWidth, viewHeight);
+    }
+
+    if (this.cloudsLayer) {
+      this.cloudsLayer.setPosition(layout.centerX, 154);
+      this.cloudsLayer.setSize(viewWidth, 260);
+    }
+
+    if (this.treesLayer) {
+      this.treesLayer.setPosition(layout.centerX, 350);
+      this.treesLayer.setSize(viewWidth, 420);
+      const tileScaleX = this.treesLayer.tileScaleX || 1;
+      this.treesLayer.tilePositionX = -((viewWidth - GAME_WIDTH) / 2) / tileScaleX;
+    }
+
+    if (this.grassLayer) {
+      if (this.grassLayer instanceof Phaser.GameObjects.TileSprite) {
+        const grassHeight = Math.max(320, viewHeight / 2 + 40);
+        const texSource = this.textures.get('bg_grass_ground').getSourceImage() as {
+          height?: number;
+        };
+        const texHeight = texSource?.height && texSource.height > 0 ? texSource.height : 320;
+        this.grassLayer.setPosition(layout.centerX, 400 + grassHeight / 2);
+        this.grassLayer.setSize(viewWidth, grassHeight);
+        this.grassLayer.tileScaleY = grassHeight / texHeight;
+        const tileScaleX = this.grassLayer.tileScaleX || 1;
+        this.grassLayer.tilePositionX = -((viewWidth - GAME_WIDTH) / 2) / tileScaleX;
+      } else {
+        this.grassLayer.setPosition(layout.centerX, GAME_HEIGHT * 0.78);
+        this.grassLayer.setDisplaySize(viewWidth, Math.max(GAME_HEIGHT * 0.48, viewHeight * 0.55));
+      }
+    }
+  }
+
   private createParkParallax(): void {
     if (this.textures.exists('bg_sky')) {
-      this.add.image(GAME_WIDTH / 2, GAME_HEIGHT / 2, 'bg_sky').setDisplaySize(GAME_WIDTH, GAME_HEIGHT).setDepth(0);
+      this.skyLayer = this.add
+        .image(GAME_WIDTH / 2, GAME_HEIGHT / 2, 'bg_sky')
+        .setDisplaySize(GAME_WIDTH, GAME_HEIGHT)
+        .setDepth(0);
     } else {
-      this.add.rectangle(GAME_WIDTH / 2, GAME_HEIGHT / 2, GAME_WIDTH, GAME_HEIGHT, 0x87d3f8).setDepth(0);
+      this.skyLayer = this.add
+        .rectangle(GAME_WIDTH / 2, GAME_HEIGHT / 2, GAME_WIDTH, GAME_HEIGHT, 0x87d3f8)
+        .setDepth(0);
     }
 
     if (this.textures.exists('bg_clouds')) {
@@ -138,13 +253,33 @@ export class Level1Scene extends Phaser.Scene {
     }
 
     if (this.textures.exists('bg_trees_mid')) {
-      this.add.image(GAME_WIDTH / 2, 350, 'bg_trees_mid').setDisplaySize(GAME_WIDTH, 420).setDepth(2);
+      const treesSource = this.textures.get('bg_trees_mid').getSourceImage() as {
+        width?: number;
+        height?: number;
+      };
+      const treesW = treesSource?.width && treesSource.width > 0 ? treesSource.width : GAME_WIDTH;
+      const treesH = treesSource?.height && treesSource.height > 0 ? treesSource.height : 420;
+      this.treesLayer = this.add
+        .tileSprite(GAME_WIDTH / 2, 350, GAME_WIDTH, 420, 'bg_trees_mid')
+        .setTileScale(GAME_WIDTH / treesW, 420 / treesH)
+        .setDepth(2);
     }
 
     if (this.textures.exists('bg_grass_ground')) {
-      this.add.image(GAME_WIDTH / 2, 560, 'bg_grass_ground').setDisplaySize(GAME_WIDTH, 320).setDepth(3);
+      const grassSource = this.textures.get('bg_grass_ground').getSourceImage() as {
+        width?: number;
+        height?: number;
+      };
+      const grassW = grassSource?.width && grassSource.width > 0 ? grassSource.width : GAME_WIDTH;
+      const grassH = grassSource?.height && grassSource.height > 0 ? grassSource.height : 320;
+      this.grassLayer = this.add
+        .tileSprite(GAME_WIDTH / 2, 560, GAME_WIDTH, 320, 'bg_grass_ground')
+        .setTileScale(GAME_WIDTH / grassW, 320 / grassH)
+        .setDepth(3);
     } else {
-      this.add.rectangle(GAME_WIDTH / 2, GAME_HEIGHT * 0.78, GAME_WIDTH, GAME_HEIGHT * 0.48, 0x4caf50).setDepth(3);
+      this.grassLayer = this.add
+        .rectangle(GAME_WIDTH / 2, GAME_HEIGHT * 0.78, GAME_WIDTH, GAME_HEIGHT * 0.48, 0x4caf50)
+        .setDepth(3);
     }
   }
 
@@ -166,6 +301,7 @@ export class Level1Scene extends Phaser.Scene {
     this.tweens.killTweensOf(this.unniSprite);
     this.unniSprite.setTexture('unni_idle');
     this.unniSprite.setPosition(UNNI_X, UNNI_Y);
+    this.unniSprite.setAngle(0);
     this.unniSprite.setScale(UNNI_BASE_SCALE, UNNI_BASE_SCALE);
     this.tweens.add({
       targets: this.unniSprite,
@@ -178,22 +314,75 @@ export class Level1Scene extends Phaser.Scene {
     });
   }
 
+  private createRoundedLabelPill(options: {
+    x: number;
+    y: number;
+    text: string;
+    fontSize: string;
+    fillColor: number;
+    fillAlpha: number;
+    strokeColor: number;
+    strokeAlpha: number;
+    strokeWidth: number;
+    padX: number;
+    padY: number;
+  }): { pillBg: Phaser.GameObjects.Graphics; label: Phaser.GameObjects.Text } {
+    const label = this.add
+      .text(options.x, options.y, options.text, {
+        fontFamily: 'system-ui, -apple-system, sans-serif',
+        fontSize: options.fontSize,
+        fontStyle: 'bold',
+        color: '#ffffff',
+        resolution: getRenderDpr(),
+      })
+      .setOrigin(0.5);
+
+    const pillWidth = Math.ceil(label.width + options.padX * 2);
+    const pillHeight = Math.ceil(label.height + options.padY * 2);
+    const radius = Math.floor(pillHeight / 2);
+
+    const pillBg = this.add.graphics();
+    pillBg.fillStyle(options.fillColor, options.fillAlpha);
+    pillBg.fillRoundedRect(
+      options.x - pillWidth / 2,
+      options.y - pillHeight / 2,
+      pillWidth,
+      pillHeight,
+      radius,
+    );
+    pillBg.lineStyle(options.strokeWidth, options.strokeColor, options.strokeAlpha);
+    pillBg.strokeRoundedRect(
+      options.x - pillWidth / 2,
+      options.y - pillHeight / 2,
+      pillWidth,
+      pillHeight,
+      radius,
+    );
+
+    return { pillBg, label };
+  }
+
   private createBins(): void {
     BINS.forEach((binDef, index) => {
       const x = BIN_X_POSITIONS[index] ?? 260;
       const glow = this.add.ellipse(0, 8, 178, 206, 0xfff59d, 0).setDepth(0);
       const sprite = this.add.image(0, -10, binDef.textureKey).setDisplaySize(148, 182);
-      const labelBg = this.add.rectangle(0, 94, 180, 30, 0x103522, 0.9);
-      const label = this.add
-        .text(0, 94, t(binDef.labelKey), {
-          fontFamily: 'system-ui, -apple-system, sans-serif',
-          fontSize: '15px',
-          fontStyle: 'bold',
-          color: '#ffffff',
-        })
-        .setOrigin(0.5);
+      const accentColor = Phaser.Display.Color.HexStringToColor(binDef.accentHex).color;
+      const { pillBg, label } = this.createRoundedLabelPill({
+        x: 0,
+        y: 96,
+        text: t(binDef.labelKey),
+        fontSize: '22px',
+        fillColor: 0x103522,
+        fillAlpha: 0.94,
+        strokeColor: accentColor,
+        strokeAlpha: 1,
+        strokeWidth: 2.5,
+        padX: 16,
+        padY: 6,
+      });
 
-      const container = this.add.container(x, BIN_Y, [glow, sprite, labelBg, label]).setDepth(10);
+      const container = this.add.container(x, BIN_Y, [glow, sprite, pillBg, label]).setDepth(10);
 
       const dropZone = this.add
         .zone(x, BIN_Y + BIN_DROP_ZONE_OFFSET_Y, BIN_DROP_ZONE_WIDTH, BIN_DROP_ZONE_HEIGHT)
@@ -214,6 +403,7 @@ export class Level1Scene extends Phaser.Scene {
 
       this.bins.set(binDef.id, {
         binId: binDef.id,
+        homeX: x,
         container,
         sprite,
         glow,
@@ -303,6 +493,8 @@ export class Level1Scene extends Phaser.Scene {
         if (this.activeDragPointerId !== null && this.activeDragPointerId !== pointer.id) return;
         const itemId = gameObject.getData('itemId') as WasteItemId | undefined;
         const binId = dropZone.getData('binId') as BinId | undefined;
+        this.activeDragPointerId = null;
+        this.activeDragItemId = null;
         this.clearAllBinHighlights();
         if (itemId && binId) {
           this.handleSortAttempt(itemId, binId);
@@ -317,6 +509,10 @@ export class Level1Scene extends Phaser.Scene {
         gameObject: Phaser.GameObjects.GameObject,
         dropped: boolean,
       ) => {
+        if (dropped) {
+          // `'drop'` already cleared drag state, cleared bin highlights, and started bin reaction tweens.
+          return;
+        }
         const isOwnedDrag =
           this.activeDragPointerId === pointer.id || this.activeDragPointerId === null;
         if (!isOwnedDrag) return;
@@ -328,20 +524,18 @@ export class Level1Scene extends Phaser.Scene {
         const entry = this.activeItems.get(itemId);
         if (!entry) return;
 
-        if (!dropped) {
-          // Visual-position fallback: if the lifted item itself landed inside a bin drop zone,
-          // honor the player's visual drop even if their finger sat slightly outside the zone.
-          const visualBinId =
-            this.mode === 'level1' && this.state?.status === 'playing'
-              ? this.findBinAtPoint(entry.container.x, entry.container.y)
-              : null;
-          if (visualBinId) {
-            this.handleSortAttempt(itemId, visualBinId);
-            return;
-          }
-          this.returnItemToSlot(entry);
-          this.startUnniIdleBreathing();
+        // Visual-position fallback: if the lifted item itself landed inside a bin drop zone,
+        // honor the player's visual drop even if their finger sat slightly outside the zone.
+        const visualBinId =
+          this.mode === 'level1' && this.state?.status === 'playing'
+            ? this.findBinAtPoint(entry.container.x, entry.container.y)
+            : null;
+        if (visualBinId) {
+          this.handleSortAttempt(itemId, visualBinId);
+          return;
         }
+        this.returnItemToSlot(entry);
+        this.startUnniIdleBreathing();
       },
     );
 
@@ -453,18 +647,22 @@ export class Level1Scene extends Phaser.Scene {
     const maxDim = Math.max(sprite.width, sprite.height, 1);
     sprite.setScale(94 / maxDim);
 
-    const labelBg = this.add.rectangle(0, 56, 138, 24, 0x103522, 0.85);
-    const label = this.add
-      .text(0, 56, t(itemDef.nameKey), {
-        fontFamily: 'system-ui, -apple-system, sans-serif',
-        fontSize: '12px',
-        fontStyle: 'bold',
-        color: '#ffffff',
-      })
-      .setOrigin(0.5);
+    const { pillBg, label } = this.createRoundedLabelPill({
+      x: 0,
+      y: 62,
+      text: t(itemDef.nameKey),
+      fontSize: '18px',
+      fillColor: 0x103522,
+      fillAlpha: 0.9,
+      strokeColor: 0xffffff,
+      strokeAlpha: 0.75,
+      strokeWidth: 2,
+      padX: 10,
+      padY: 5,
+    });
 
     const container = this.add
-      .container(coords.x, coords.y, [selectionRing, sprite, labelBg, label])
+      .container(coords.x, coords.y, [selectionRing, sprite, pillBg, label])
       .setSize(ITEM_HIT_SIZE, ITEM_HIT_SIZE)
       .setDepth(20)
       .setScale(0.1)
@@ -507,7 +705,7 @@ export class Level1Scene extends Phaser.Scene {
         pointer.x,
         pointer.y,
       );
-      if (!entry.didDrag && dist < TAP_THRESHOLD_PX) {
+      if (!entry.didDrag && dist < TAP_THRESHOLD_PX * getRenderDpr()) {
         this.toggleTapSelection(itemId);
       }
     });
@@ -613,7 +811,9 @@ export class Level1Scene extends Phaser.Scene {
         },
       });
 
-      this.emitStarBurst(bin.container.x, bin.container.y - 68);
+      this.playBinGulp(bin);
+      this.spawnBinPopup(bin.homeX, BIN_Y - 95, 'correct');
+      this.emitStarBurst(bin.homeX, BIN_Y - 68);
       this.playUnniHappy();
       if (result.spawnedItem) {
         this.spawnWasteItem(result.spawnedItem.itemId, result.spawnedItem.slotIndex);
@@ -621,6 +821,8 @@ export class Level1Scene extends Phaser.Scene {
     } else {
       this.soundManager.play('wrong');
       this.returnItemToSlot(entry);
+      this.playBinWiggle(bin);
+      this.spawnBinPopup(bin.homeX, BIN_Y - 95, 'wrong');
       this.playUnniOops();
     }
 
@@ -674,10 +876,89 @@ export class Level1Scene extends Phaser.Scene {
     });
   }
 
+  private playBinGulp(bin: BinVisual): void {
+    this.tweens.killTweensOf(bin.container);
+    bin.container.setPosition(bin.homeX, BIN_Y);
+    bin.container.setScale(1, 1);
+    this.tweens.add({
+      targets: bin.container,
+      scaleX: 1.12,
+      scaleY: 0.9,
+      duration: 110,
+      yoyo: true,
+      ease: 'Quad.easeOut',
+      onComplete: () => {
+        bin.container.setPosition(bin.homeX, BIN_Y);
+        bin.container.setScale(1, 1);
+      },
+    });
+  }
+
+  private playBinWiggle(bin: BinVisual): void {
+    this.tweens.killTweensOf(bin.container);
+    bin.container.setPosition(bin.homeX - 6, BIN_Y);
+    bin.container.setScale(1, 1);
+    this.tweens.add({
+      targets: bin.container,
+      x: bin.homeX + 6,
+      duration: 60,
+      yoyo: true,
+      repeat: 2,
+      ease: 'Sine.easeInOut',
+      onComplete: () => {
+        bin.container.setPosition(bin.homeX, BIN_Y);
+        bin.container.setScale(1, 1);
+      },
+    });
+  }
+
+  private spawnBinPopup(x: number, y: number, kind: 'correct' | 'wrong'): void {
+    const isCorrect = kind === 'correct';
+    const popup = this.add
+      .text(x, y, isCorrect ? '+10!' : 'Oops!', {
+        fontFamily: 'system-ui, -apple-system, sans-serif',
+        fontSize: '28px',
+        fontStyle: 'bold',
+        color: isCorrect ? '#ffe066' : '#ffb74d',
+        stroke: isCorrect ? '#103522' : '#4a220e',
+        strokeThickness: 5,
+        resolution: getRenderDpr(),
+      })
+      .setOrigin(0.5)
+      .setDepth(55);
+
+    this.activePopups.add(popup);
+
+    this.tweens.add({
+      targets: popup,
+      y: y - 48,
+      alpha: 0,
+      duration: 650,
+      ease: 'Quad.easeOut',
+      onComplete: () => {
+        this.activePopups.delete(popup);
+        if (popup.scene) {
+          popup.destroy();
+        }
+      },
+    });
+  }
+
+  private clearActivePopups(): void {
+    for (const popup of this.activePopups) {
+      this.tweens.killTweensOf(popup);
+      if (popup.scene) {
+        popup.destroy();
+      }
+    }
+    this.activePopups.clear();
+  }
+
   private highlightBin(binId: BinId, highlighted: boolean): void {
     const bin = this.bins.get(binId);
     if (!bin) return;
     this.tweens.killTweensOf(bin.container);
+    bin.container.setPosition(bin.homeX, BIN_Y);
     bin.glow.setFillStyle(0xfff59d, highlighted ? 0.35 : 0);
     this.tweens.add({
       targets: bin.container,
@@ -723,7 +1004,18 @@ export class Level1Scene extends Phaser.Scene {
     if (!this.unniSprite) return;
     this.tweens.killTweensOf(this.unniSprite);
     this.unniSprite.setTexture('unni_thinking');
-    this.unniSprite.setScale(UNNI_BASE_SCALE);
+    this.unniSprite.setPosition(UNNI_X, UNNI_Y);
+    this.unniSprite.setScale(UNNI_BASE_SCALE, UNNI_BASE_SCALE);
+    this.unniSprite.setAngle(-3);
+    this.tweens.add({
+      targets: this.unniSprite,
+      angle: 3,
+      scaleY: UNNI_BASE_SCALE * 1.02,
+      duration: 700,
+      yoyo: true,
+      repeat: -1,
+      ease: 'Sine.easeInOut',
+    });
   }
 
   private playUnniHappy(): void {
@@ -731,13 +1023,21 @@ export class Level1Scene extends Phaser.Scene {
     if (!this.unniSprite) return;
     this.tweens.killTweensOf(this.unniSprite);
     this.unniSprite.setTexture('unni_happy');
+    this.unniSprite.setPosition(UNNI_X, UNNI_Y);
+    this.unniSprite.setAngle(0);
+    this.unniSprite.setScale(UNNI_BASE_SCALE, UNNI_BASE_SCALE);
     this.tweens.add({
       targets: this.unniSprite,
+      y: UNNI_Y - 18,
       scaleX: UNNI_BASE_SCALE * 1.15,
       scaleY: UNNI_BASE_SCALE * 0.88,
       duration: 140,
       yoyo: true,
       ease: 'Quad.easeOut',
+      onComplete: () => {
+        this.unniSprite?.setPosition(UNNI_X, UNNI_Y);
+        this.unniSprite?.setScale(UNNI_BASE_SCALE, UNNI_BASE_SCALE);
+      },
     });
     this.unniPoseTimer = this.time.delayedCall(900, () => {
       this.unniPoseTimer = null;
@@ -752,7 +1052,9 @@ export class Level1Scene extends Phaser.Scene {
     if (!this.unniSprite) return;
     this.tweens.killTweensOf(this.unniSprite);
     this.unniSprite.setTexture('unni_oops');
-    this.unniSprite.setX(UNNI_X);
+    this.unniSprite.setPosition(UNNI_X, UNNI_Y);
+    this.unniSprite.setAngle(0);
+    this.unniSprite.setScale(UNNI_BASE_SCALE, UNNI_BASE_SCALE);
     this.tweens.add({
       targets: this.unniSprite,
       x: UNNI_X + 8,
@@ -761,7 +1063,7 @@ export class Level1Scene extends Phaser.Scene {
       repeat: 2,
       ease: 'Sine.easeInOut',
       onComplete: () => {
-        this.unniSprite?.setX(UNNI_X);
+        this.unniSprite?.setPosition(UNNI_X, UNNI_Y);
       },
     });
     this.unniPoseTimer = this.time.delayedCall(1100, () => {
@@ -775,9 +1077,13 @@ export class Level1Scene extends Phaser.Scene {
   private handleTerminalState(): void {
     if (!this.state || this.completeEmitted) return;
     this.completeEmitted = true;
+    const hadPendingInteraction = this.selectedItemId !== null || this.activeDragItemId !== null;
     this.stopTimer();
     this.cancelActiveDrag();
     this.clearTapSelection();
+    if (hadPendingInteraction) {
+      this.startUnniIdleBreathing();
+    }
     this.setItemsInteractive(false);
 
     const won = this.state.status === 'won';
@@ -823,7 +1129,18 @@ export class Level1Scene extends Phaser.Scene {
     }
   }
 
+  private resetBinVisuals(): void {
+    for (const bin of this.bins.values()) {
+      this.tweens.killTweensOf(bin.container);
+      bin.container.setPosition(bin.homeX, BIN_Y);
+      bin.container.setScale(1, 1);
+      bin.glow.setFillStyle(0xfff59d, 0);
+    }
+  }
+
   private clearAllItems(): void {
+    this.clearActivePopups();
+    this.resetBinVisuals();
     for (const entry of this.activeItems.values()) {
       this.tweens.killTweensOf(entry.container);
       this.tweens.killTweensOf(entry.selectionRing);
@@ -843,11 +1160,19 @@ export class Level1Scene extends Phaser.Scene {
   }
 
   private cleanup(): void {
+    this.scale.off('resize', this.handleResize, this);
+    this.resizeObserver?.disconnect();
+    this.resizeObserver = null;
+    this.removeWindowResizeListener?.();
+    this.removeWindowResizeListener = null;
     this.stopTimer();
     this.cancelUnniPoseTimer();
     this.clearAllItems();
     this.bins.clear();
+    this.skyLayer = null;
     this.cloudsLayer = null;
+    this.treesLayer = null;
+    this.grassLayer = null;
     this.unniSprite = null;
     this.state = null;
     this.completeEmitted = false;
