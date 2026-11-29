@@ -22,7 +22,16 @@ test.describe('Eco Warriors MVP mobile smoke', () => {
     await expect(canvas).toBeVisible();
     await expect(page.getByRole('dialog', { name: 'Rotate your phone' })).toBeHidden();
 
-    // Home Screen -> Level Select
+    // Home Screen -> TKMCE badge & Credits modal -> Level Select
+    const tkmceBadge = page.getByTestId('home-tkmce-badge');
+    await expect(tkmceBadge).toBeVisible();
+    await expect(tkmceBadge).toContainText('TKMCE CSE Department');
+    await tkmceBadge.click();
+    await expect(page.getByTestId('credits-modal')).toBeVisible();
+    await expect(page.getByTestId('credits-modal')).toContainText('TKM College of Engineering, Kollam');
+    await page.getByTestId('credits-close').click();
+    await expect(page.getByTestId('credits-modal')).toBeHidden();
+
     await expect(page.getByTestId('home-play')).toBeVisible();
     await page.getByTestId('home-play').click();
 

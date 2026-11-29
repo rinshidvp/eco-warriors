@@ -8,6 +8,18 @@ export const en = {
   'home.disclaimer':
     'Note: Bin colors and collection dates vary by local body (Grama Panchayat / Municipality). Categories follow Kerala source-segregation guidelines.',
 
+  // Branding & Credits
+  'credits.developedBy': 'Developed by',
+  'credits.departmentShort': 'TKMCE CSE Department',
+  'credits.openLabel': 'About Eco Warriors — Developed by TKMCE CSE Department',
+  'credits.modalTitle': 'About Eco Warriors',
+  'credits.departmentFull': 'Department of Computer Science & Engineering',
+  'credits.collegeFull': 'TKM College of Engineering, Kollam',
+  'credits.mission':
+    'An educational adventure inspiring young Eco Warriors to practice source waste segregation for a cleaner, greener Kerala.',
+  'credits.close': 'Close',
+  'credits.logoAlt': 'TKM College of Engineering crest',
+
   // Audio controls
   'audio.mute': 'Mute sound',
   'audio.unmute': 'Unmute sound',
