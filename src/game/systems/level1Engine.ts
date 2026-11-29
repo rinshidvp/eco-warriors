@@ -1,6 +1,9 @@
 import type { TranslationKey } from './i18n';
+import type { RngFn } from './rng';
 import { applyScoreDelta, calculateStars, type StarRating } from './scoring';
 import { WASTE_ITEMS, classifyWaste, getWasteItem, type BinId, type WasteItemId } from './wasteData';
+
+export type { RngFn } from './rng';
 
 export const LEVEL1_DURATION_SECONDS = 60;
 export const LEVEL1_INITIAL_LIVES = 3;
@@ -36,8 +39,6 @@ export interface DropResult {
   readonly feedbackKey: TranslationKey | null;
   readonly spawnedItem: ActiveSlotItem | null;
 }
-
-export type RngFn = () => number;
 
 const CATEGORY_PRAISE_KEYS: Readonly<Record<BinId, TranslationKey>> = {
   biodegradable: 'praise.biodegradable',

@@ -21,8 +21,11 @@ export interface PlayerProgressV1 {
   levels: Record<number, LevelProgress>;
 }
 
+export type LevelId = 1 | 2 | 3 | 4 | 5;
+export type PlayableLevelId = 1 | 2;
+
 export interface LevelCatalogEntry {
-  readonly id: 1 | 2 | 3 | 4 | 5;
+  readonly id: LevelId;
   readonly titleKey: TranslationKey;
   readonly subtitleKey: TranslationKey;
   readonly unlockedInMvp: boolean;
@@ -60,6 +63,20 @@ export const LEVELS_CATALOG: readonly LevelCatalogEntry[] = [
     unlockedInMvp: false,
   },
 ] as const;
+
+export function isLevelUnlocked(
+  levelId: LevelId,
+  progress: PlayerProgressV1,
+  unlockAll = false,
+): boolean {
+  if (levelId === 1) {
+    return true;
+  }
+  if (levelId === 2) {
+    return unlockAll === true || progress.levels[1]?.completed === true;
+  }
+  return false;
+}
 
 function createDefaultProgress(): PlayerProgressV1 {
   return {

@@ -1,10 +1,16 @@
 import { t, type Locale } from '../game/systems/i18n';
-import { LEVELS_CATALOG, type PlayerProgressV1 } from '../game/systems/progress';
+import {
+  LEVELS_CATALOG,
+  isLevelUnlocked,
+  type PlayableLevelId,
+  type PlayerProgressV1,
+} from '../game/systems/progress';
 
 interface LevelSelectScreenProps {
   locale: Locale;
   progress: PlayerProgressV1;
-  onSelectLevel1: () => void;
+  unlockAll: boolean;
+  onSelectLevel: (levelId: PlayableLevelId) => void;
   onBackHome: () => void;
   onToggleMute: () => void;
 }
@@ -16,7 +22,8 @@ function renderStars(count: number): string {
 export function LevelSelectScreen({
   locale,
   progress,
-  onSelectLevel1,
+  unlockAll,
+  onSelectLevel,
   onBackHome,
   onToggleMute,
 }: LevelSelectScreenProps) {
@@ -50,7 +57,9 @@ export function LevelSelectScreen({
       <div className="level-cards-grid" data-testid="level-cards-grid">
         {LEVELS_CATALOG.map((level) => {
           const saved = progress.levels[level.id];
-          const isUnlocked = level.unlockedInMvp;
+          const isUnlocked = isLevelUnlocked(level.id, progress, unlockAll);
+          const lockedCopyKey =
+            level.id === 2 ? 'levelSelect.completePrev' : 'levelSelect.locked';
 
           return (
             <article
@@ -65,8 +74,8 @@ export function LevelSelectScreen({
                     {t('levelSelect.completed', undefined, locale)}
                   </span>
                 ) : !isUnlocked ? (
-                  <span className="level-locked-badge">
-                    🔒 {t('levelSelect.locked', undefined, locale)}
+                  <span className="level-locked-badge" aria-hidden="true">
+                    🔒
                   </span>
                 ) : null}
               </div>
@@ -92,7 +101,7 @@ export function LevelSelectScreen({
                   <button
                     type="button"
                     className="primary-cta-btn primary-cta-btn--sm"
-                    onClick={onSelectLevel1}
+                    onClick={() => onSelectLevel(level.id as PlayableLevelId)}
                     data-testid={`play-level-${level.id}`}
                   >
                     {t('levelSelect.playLevel', { id: level.id }, locale)}
@@ -106,7 +115,7 @@ export function LevelSelectScreen({
                     disabled
                     data-testid={`locked-level-${level.id}`}
                   >
-                    {t('levelSelect.locked', undefined, locale)}
+                    {t(lockedCopyKey, undefined, locale)}
                   </button>
                 </div>
               )}

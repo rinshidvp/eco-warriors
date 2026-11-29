@@ -1,5 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
-import { TypedEventBus, type Level1HudSnapshot } from '../EventBus';
+import {
+  TypedEventBus,
+  type Level1HudSnapshot,
+  type Level2HudSnapshot,
+} from '../EventBus';
 
 describe('TypedEventBus', () => {
   it('delivers typed payloads to subscribed listeners', () => {
@@ -66,5 +70,37 @@ describe('TypedEventBus', () => {
     bus.clear();
     bus.emit('level1-state', snapshot);
     expect(stateListener).toHaveBeenCalledTimes(1);
+  });
+
+  it('delivers Level 2 navigation, state, choice, feedback, and completion events', () => {
+    const bus = new TypedEventBus();
+    const navListener = vi.fn();
+    const stateListener = vi.fn();
+    const choiceListener = vi.fn();
+
+    bus.on('navigate-scene', navListener);
+    bus.on('level2-state', stateListener);
+    bus.on('level2-choice', choiceListener);
+
+    bus.emit('navigate-scene', { mode: 'level2' });
+    expect(navListener).toHaveBeenCalledWith({ mode: 'level2' });
+
+    const l2Snapshot: Level2HudSnapshot = {
+      status: 'racing',
+      currentStopIndex: 0,
+      completedStops: 0,
+      totalStops: 7,
+      score: 0,
+      energy: 50,
+      leadDelta: 0,
+      routeProgress: 0,
+      correctCount: 0,
+      mistakes: 0,
+    };
+    bus.emit('level2-state', l2Snapshot);
+    expect(stateListener).toHaveBeenCalledWith(l2Snapshot);
+
+    bus.emit('level2-choice', { stopId: 'brushing_tap', choiceIndex: 0 });
+    expect(choiceListener).toHaveBeenCalledWith({ stopId: 'brushing_tap', choiceIndex: 0 });
   });
 });

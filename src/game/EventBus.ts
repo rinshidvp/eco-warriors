@@ -1,5 +1,7 @@
 import type { TranslationKey } from './systems/i18n';
 import type { Level1EndReason, Level1Status } from './systems/level1Engine';
+import type { Level2Choice, Level2LandmarkId, Level2StopId } from './systems/level2Data';
+import type { Level2Status } from './systems/level2Engine';
 import type { StarRating } from './systems/scoring';
 import type { BinId, WasteItemId } from './systems/wasteData';
 
@@ -13,11 +15,34 @@ export interface Level1HudSnapshot {
   activeItemIds: WasteItemId[];
 }
 
+export interface Level2HudSnapshot {
+  status: Level2Status;
+  currentStopIndex: number;
+  completedStops: number;
+  totalStops: number;
+  score: number;
+  energy: number;
+  leadDelta: number;
+  routeProgress: number;
+  correctCount: number;
+  mistakes: number;
+  activeStop?: {
+    stopId: Level2StopId;
+    stopIndex: number;
+    landmark: Level2LandmarkId;
+    choices: [Level2Choice, Level2Choice];
+  };
+}
+
 export interface GameEventMap {
   // React -> Phaser
-  'navigate-scene': { mode: 'menu' | 'level1' };
+  'navigate-scene': { mode: 'menu' | 'level1' | 'level2' };
   'level1-start': { seed?: number };
   'level1-pause': { paused: boolean };
+  'level2-start': { seed?: number };
+  'level2-pause': { paused: boolean };
+  'level2-choice': { stopId: Level2StopId; choiceIndex: 0 | 1 };
+  'level2-continue': Record<string, never>;
   'audio-mute-set': { muted: boolean };
 
   // Phaser -> React
@@ -37,6 +62,23 @@ export interface GameEventMap {
     stars: StarRating;
     timeRemaining: number;
     sortedCount: number;
+  };
+  'level2-state': Level2HudSnapshot;
+  'level2-feedback': {
+    kind: 'correct' | 'wrong';
+    stopId: Level2StopId;
+    tipKey: TranslationKey;
+    pointsDelta: number;
+    energyDelta: number;
+  };
+  'level2-complete': {
+    won: boolean;
+    score: number;
+    stars: StarRating;
+    correctCount: number;
+    totalStops: number;
+    mistakes: number;
+    finalEnergy: number;
   };
 }
 

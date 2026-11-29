@@ -1,9 +1,8 @@
 import Phaser from 'phaser';
 import { EventBus, type Level1HudSnapshot } from '../EventBus';
-import { SoundManager } from '../audio/SoundManager';
+import { sharedSoundManager } from '../audio/SoundManager';
 import { GAME_HEIGHT, GAME_WIDTH, getRenderDpr } from '../config';
 import { t } from '../systems/i18n';
-import { computePlayfieldCamera } from '../systems/viewportLayout';
 import {
   createLevel1State,
   evaluateDrop,
@@ -12,9 +11,11 @@ import {
   resumeLevel1,
   tickTimer,
   type Level1State,
-  type RngFn,
 } from '../systems/level1Engine';
+import { createSeededRng } from '../systems/rng';
+import type { PlayfieldCameraLayout } from '../systems/viewportLayout';
 import { BINS, getWasteItem, type BinId, type WasteItemId } from '../systems/wasteData';
+import { attachViewportSync } from './viewportSync';
 
 interface BinVisual {
   binId: BinId;
@@ -58,18 +59,10 @@ const DRAG_LIFT_OFFSET_Y = 24;
 const DRAG_DISTANCE_THRESHOLD_PX = 8;
 const TAP_THRESHOLD_PX = 12;
 
-function createSeededRng(seed: number): RngFn {
-  let state = seed >>> 0;
-  return () => {
-    state = (1664525 * state + 1013904223) >>> 0;
-    return state / 0x100000000;
-  };
-}
-
 export class Level1Scene extends Phaser.Scene {
   static readonly KEY = 'Level1Scene';
 
-  private readonly soundManager = new SoundManager();
+  private readonly soundManager = sharedSoundManager;
   private mode: 'menu' | 'level1' = 'menu';
   private state: Level1State | null = null;
   private timerEvent: Phaser.Time.TimerEvent | null = null;
@@ -87,54 +80,23 @@ export class Level1Scene extends Phaser.Scene {
   private activeDragItemId: WasteItemId | null = null;
   private unniSprite: Phaser.GameObjects.Image | null = null;
   private unniPoseTimer: Phaser.Time.TimerEvent | null = null;
-  private resizeObserver: ResizeObserver | null = null;
-  private removeWindowResizeListener: (() => void) | null = null;
+  private detachViewportSync: (() => void) | null = null;
   private removeWindowUnlockListener: (() => void) | null = null;
   private unsubscribes: Array<() => void> = [];
+  private isMounted = false;
 
   constructor() {
     super(Level1Scene.KEY);
   }
 
   create(): void {
+    this.isMounted = true;
     this.input.dragDistanceThreshold = DRAG_DISTANCE_THRESHOLD_PX * getRenderDpr();
     this.createParkParallax();
-    this.syncScaleToParent();
-    this.scale.on('resize', this.handleResize, this);
-    if (typeof ResizeObserver !== 'undefined' && this.scale.parent) {
-      this.resizeObserver = new ResizeObserver(() => {
-        this.syncScaleToParent();
-      });
-      this.resizeObserver.observe(this.scale.parent);
-    }
-    if (typeof window !== 'undefined') {
-      let orientationTimer: number | null = null;
-      const onWindowResize = () => {
-        this.syncScaleToParent();
-      };
-      const onOrientationChange = () => {
-        this.syncScaleToParent();
-        if (orientationTimer !== null) {
-          window.clearTimeout(orientationTimer);
-        }
-        orientationTimer = window.setTimeout(() => {
-          orientationTimer = null;
-          this.syncScaleToParent();
-        }, 150);
-      };
-      window.addEventListener('resize', onWindowResize, { passive: true });
-      window.addEventListener('orientationchange', onOrientationChange, { passive: true });
-      window.visualViewport?.addEventListener('resize', onWindowResize, { passive: true });
-      this.removeWindowResizeListener = () => {
-        window.removeEventListener('resize', onWindowResize);
-        window.removeEventListener('orientationchange', onOrientationChange);
-        window.visualViewport?.removeEventListener('resize', onWindowResize);
-        if (orientationTimer !== null) {
-          window.clearTimeout(orientationTimer);
-          orientationTimer = null;
-        }
-      };
-    }
+    this.detachViewportSync = attachViewportSync(this, (layout, dpr) => {
+      this.input.dragDistanceThreshold = DRAG_DISTANCE_THRESHOLD_PX * dpr;
+      this.applyViewportLayout(layout);
+    });
     this.createUnniKuttan();
     this.createBins();
     this.bindInputEvents();
@@ -168,53 +130,7 @@ export class Level1Scene extends Phaser.Scene {
     }
   }
 
-  private syncScaleToParent(): void {
-    const parent = this.scale.parent;
-    const cssWidth =
-      parent && parent.clientWidth > 0
-        ? parent.clientWidth
-        : typeof window !== 'undefined' && window.innerWidth > 0
-          ? window.innerWidth
-          : GAME_WIDTH;
-    const cssHeight =
-      parent && parent.clientHeight > 0
-        ? parent.clientHeight
-        : typeof window !== 'undefined' && window.innerHeight > 0
-          ? window.innerHeight
-          : GAME_HEIGHT;
-
-    const dpr = getRenderDpr();
-    const targetWidth = Math.round(cssWidth * dpr);
-    const targetHeight = Math.round(cssHeight * dpr);
-    const targetZoom = 1 / dpr;
-
-    if (Math.abs(this.scale.zoom - targetZoom) > 1e-4) {
-      this.scale.setZoom(targetZoom);
-    }
-    if (this.scale.width !== targetWidth || this.scale.height !== targetHeight) {
-      this.scale.resize(targetWidth, targetHeight);
-    }
-    if (this.game.canvas) {
-      this.game.canvas.style.width = `${cssWidth}px`;
-      this.game.canvas.style.height = `${cssHeight}px`;
-    }
-    this.scale.updateBounds();
-    this.input.dragDistanceThreshold = DRAG_DISTANCE_THRESHOLD_PX * dpr;
-    this.applyViewportLayout(this.scale.width, this.scale.height);
-  }
-
-  private handleResize(gameSize: Phaser.Structs.Size): void {
-    this.applyViewportLayout(gameSize.width, gameSize.height);
-  }
-
-  private applyViewportLayout(width: number, height: number): void {
-    const layout = computePlayfieldCamera(width, height, GAME_WIDTH, GAME_HEIGHT);
-    const cam = this.cameras.main;
-    if (cam) {
-      cam.setZoom(layout.zoom);
-      cam.centerOn(layout.centerX, layout.centerY);
-    }
-
+  private applyViewportLayout(layout: PlayfieldCameraLayout): void {
     const { viewWidth, viewHeight } = layout;
 
     if (this.skyLayer) {
@@ -391,14 +307,14 @@ export class Level1Scene extends Phaser.Scene {
         x: 0,
         y: 96,
         text: t(binDef.labelKey),
-        fontSize: '22px',
+        fontSize: '26px',
         fillColor: 0x103522,
         fillAlpha: 0.94,
         strokeColor: accentColor,
         strokeAlpha: 1,
         strokeWidth: 2.5,
         padX: 16,
-        padY: 6,
+        padY: 7,
       });
 
       const container = this.add.container(x, BIN_Y, [glow, sprite, pillBg, label]).setDepth(10);
@@ -566,15 +482,25 @@ export class Level1Scene extends Phaser.Scene {
   private bindBusEvents(): void {
     this.unsubscribes.push(
       EventBus.on('navigate-scene', ({ mode }) => {
+        if (!this.isMounted) return;
+        if (mode === 'level2') {
+          this.cancelActiveDrag();
+          this.stopTimer();
+          this.scene.start('Level2Scene');
+          return;
+        }
         this.setMode(mode);
       }),
       EventBus.on('level1-start', ({ seed }) => {
+        if (!this.isMounted) return;
         this.startLevel1(seed);
       }),
       EventBus.on('level1-pause', ({ paused }) => {
+        if (!this.isMounted) return;
         this.setPaused(paused);
       }),
       EventBus.on('audio-mute-set', ({ muted }) => {
+        if (!this.isMounted) return;
         this.soundManager.setMuted(muted);
       }),
     );
@@ -1179,11 +1105,9 @@ export class Level1Scene extends Phaser.Scene {
   }
 
   private cleanup(): void {
-    this.scale.off('resize', this.handleResize, this);
-    this.resizeObserver?.disconnect();
-    this.resizeObserver = null;
-    this.removeWindowResizeListener?.();
-    this.removeWindowResizeListener = null;
+    this.isMounted = false;
+    this.detachViewportSync?.();
+    this.detachViewportSync = null;
     this.stopTimer();
     this.cancelUnniPoseTimer();
     this.clearAllItems();

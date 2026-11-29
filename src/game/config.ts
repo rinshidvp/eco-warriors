@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { BootScene } from './scenes/BootScene';
 import { Level1Scene } from './scenes/Level1Scene';
+import { Level2Scene } from './scenes/Level2Scene';
 import { clampDpr } from './systems/viewportLayout';
 
 export const GAME_WIDTH = 1280;
@@ -37,6 +38,6 @@ export function createGameConfig(parent: HTMLElement): Phaser.Types.Core.GameCon
       pixelArt: false,
       roundPixels: false,
     },
-    scene: [BootScene, Level1Scene],
+    scene: [BootScene, Level1Scene, Level2Scene],
   };
 }

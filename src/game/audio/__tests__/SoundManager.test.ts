@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { SoundManager, type AudioContextLike } from '../SoundManager';
+import { SoundManager, sharedSoundManager, type AudioContextLike } from '../SoundManager';
 
 function createMockAudioContext() {
   const start = vi.fn();
@@ -71,5 +71,17 @@ describe('SoundManager', () => {
     manager.setMuted(false);
     manager.play('correct');
     expect(start).toHaveBeenCalled();
+
+    // Level 2 boost & sputter SFX synthesize tones
+    const callsBefore = start.mock.calls.length;
+    manager.play('boost');
+    expect(start.mock.calls.length).toBeGreaterThan(callsBefore);
+    const callsAfterBoost = start.mock.calls.length;
+    manager.play('sputter');
+    expect(start.mock.calls.length).toBeGreaterThan(callsAfterBoost);
+  });
+
+  it('exports a sharedSoundManager singleton', () => {
+    expect(sharedSoundManager).toBeInstanceOf(SoundManager);
   });
 });

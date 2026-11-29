@@ -1,4 +1,13 @@
-export type SfxName = 'pickup' | 'correct' | 'wrong' | 'tick' | 'win' | 'lose' | 'click';
+export type SfxName =
+  | 'pickup'
+  | 'correct'
+  | 'wrong'
+  | 'tick'
+  | 'win'
+  | 'lose'
+  | 'click'
+  | 'boost'
+  | 'sputter';
 
 export interface AudioParamLike {
   setValueAtTime(value: number, startTime: number): void;
@@ -114,6 +123,14 @@ export class SoundManager {
           this.tone(392, 330, 0.16, 'sine', 0.14, now);
           this.tone(330, 246.94, 0.26, 'sine', 0.14, now + 0.15);
           break;
+        case 'boost':
+          this.tone(440, 740, 0.14, 'triangle', 0.16, now);
+          this.tone(660, 1046.5, 0.18, 'sine', 0.16, now + 0.08);
+          break;
+        case 'sputter':
+          this.tone(190, 115, 0.11, 'sawtooth', 0.1, now);
+          this.tone(155, 95, 0.14, 'sawtooth', 0.09, now + 0.12);
+          break;
       }
     } catch {
       // Never crash gameplay if audio synthesis fails
@@ -146,3 +163,5 @@ export class SoundManager {
     osc.stop(startTime + duration + 0.02);
   }
 }
+
+export const sharedSoundManager = new SoundManager();
