@@ -343,6 +343,21 @@ export class Level2Scene extends Phaser.Scene {
         if (mode === 'menu' || mode === 'level1') {
           this.cancelFeedbackTimer();
           this.scene.start('Level1Scene');
+          return;
+        }
+        if (mode === 'level3') {
+          this.cancelFeedbackTimer();
+          this.scene.start('Level3Scene');
+          return;
+        }
+        if (mode === 'level4') {
+          this.cancelFeedbackTimer();
+          this.scene.start('Level4Scene');
+          return;
+        }
+        if (mode === 'level5') {
+          this.cancelFeedbackTimer();
+          this.scene.start('Level5Scene');
         }
       }),
       EventBus.on('audio-mute-set', ({ muted }) => {

@@ -32,6 +32,13 @@ export const en = {
   'levelSelect.playLevel': 'Play Level {id}',
   'levelSelect.locked': 'Coming Soon',
   'levelSelect.completePrev': 'Complete Level 1 to unlock',
+  'levelSelect.completeLevel2': 'Complete Level 2 to unlock',
+  'levelSelect.completeLevel3': 'Complete Level 3 to unlock',
+  'levelSelect.completeLevel4': 'Complete Level 4 to unlock',
+  'levelSelect.superHeroBadge': 'Super Hero',
+  'levelSelect.hksChampionBadge': 'HKS Champion',
+  'levelSelect.allFiveBanner': 'All 5 Eco Missions Complete! Kerala Village Champion — replay any level anytime!',
+  'levelSelect.unavailable': 'Coming Soon (Unavailable)',
   'levelSelect.bestScore': 'Best: {score} pts',
   'levelSelect.notPlayed': 'Ready to play!',
   'levelSelect.completed': 'Completed',
@@ -255,4 +262,358 @@ export const en = {
   'level2.complete.energyPercent': '{percent}%',
   'level2.complete.ecoFact':
     'Small daily habits—saving water, composting scraps, holding dry wrappers, and reusing clothes at Swap Shops—keep Kerala clean and green!',
+
+  // Level 3: Fox & Grapes — HUD & Scene Labels
+  'level3.hud.ariaLabel': 'Level 3 Fox and Grapes HUD',
+  'level3.hud.sceneProgress': 'Scene {current} / {total}',
+  'level3.hud.scene1Name': 'Trail Bins',
+  'level3.hud.scene2Name': 'Pocket Wrapper',
+  'level3.hud.scene3Name': 'Compost Grapes',
+  'level3.hud.progressAria': 'Orchard mission progress: {percent} percent',
+  'level3.hud.pocketEmpty': 'Pocket: Empty',
+  'level3.hud.pocketFull': 'Pocket: Wrapper',
+
+  // Level 3: Scene 1 — Sort Trail Litter into Named Bins
+  'level3.scene1.title': 'Clear the Orchard Trail',
+  'level3.scene1.prompt': 'Sort {item} into the right named bin so the fox can pass.',
+  'level3.scene1.progress': 'Sorted {count} / {total}',
+  'level3.scene1.keyHint': 'Drag, tap a bin, or press 1–4',
+  'level3.scene1.item.banana_peel.name': 'Banana Peel',
+  'level3.scene1.item.banana_peel.praise': 'Nice! Fruit peels decompose into rich orchard compost.',
+  'level3.scene1.item.banana_peel.wrong':
+    'Banana peels are wet organic waste. Put them in Biodegradable to make compost, not {bin}.',
+  'level3.scene1.item.chip_wrapper.name': 'Snack Wrapper',
+  'level3.scene1.item.chip_wrapper.praise': 'Clean & dry! Plastic wrappers go to Haritha Karma Sena.',
+  'level3.scene1.item.chip_wrapper.wrong':
+    'Snack wrappers are dry plastic and never rot. Put them in Plastic, not {bin}.',
+  'level3.scene1.item.tin_can.name': 'Empty Tin Can',
+  'level3.scene1.item.tin_can.praise': 'Great sort! Clean tin cans can be recycled again.',
+  'level3.scene1.item.tin_can.wrong':
+    'Tin cans are recyclable metal. Rinse and place them in Glass & Metal, not {bin}.',
+  'level3.scene1.item.aa_battery.name': 'Used AA Battery',
+  'level3.scene1.item.aa_battery.praise':
+    'Safe choice! Keeping batteries separate protects orchard soil and water.',
+  'level3.scene1.item.aa_battery.wrong':
+    'Batteries leak heavy metals. Ask an adult to keep them for E-Waste & Hazard, never in {bin}.',
+
+  // Level 3: Scene 2 — Pocket Wrapper Until Reaching a Bin
+  'level3.scene2.title': 'No Bin on the Trail',
+  'level3.scene2.keyHint': 'Tap a choice or press 1–3',
+  'level3.scene2.step1.prompt':
+    'The fox finished a snack, but there is no bin nearby. What should it do with the wrapper?',
+  'level3.scene2.step1.choice.pocket': 'Keep the wrapper in its pocket until reaching a bin',
+  'level3.scene2.step1.choice.bush': 'Toss the wrapper into the orchard bushes',
+  'level3.scene2.step1.choice.burn': 'Burn the wrapper beside the trail',
+  'level3.scene2.step1.praise':
+    'Smart habit! Carrying dry wrappers keeps Kerala trails and drains clean.',
+  'level3.scene2.step1.wrong.bush':
+    'Plastic wrappers never rot—they harm animals and clog Kerala drains. Try carrying it!',
+  'level3.scene2.step1.wrong.burn':
+    'Burning plastic releases toxic fumes and harms lungs. Carry it to a dry-waste bin instead!',
+
+  'level3.scene2.step2.prompt':
+    'The fox reached the orchard gate bins! Where should the pocketed dry wrapper go?',
+  'level3.scene2.step2.choice.plastic': 'Place it in the Plastic (Dry) bin',
+  'level3.scene2.step2.choice.bio': 'Drop it in the Biodegradable compost bin',
+  'level3.scene2.step2.choice.ground': 'Leave it on the ground next to the bins',
+  'level3.scene2.step2.praise':
+    'Spot on! Dry plastic in the Plastic bin goes to Haritha Karma Sena for recycling.',
+  'level3.scene2.step2.wrong.bio':
+    'Plastic does not break down and spoils organic compost. Use the Plastic bin instead!',
+  'level3.scene2.step2.wrong.ground':
+    'Wind and rain wash loose wrappers into drains. Always place waste inside the bin!',
+
+  // Level 3: Scene 3 — Compost Grape Scraps to Earn the Grapes
+  'level3.scene3.title': 'Compost for Sweet Grapes',
+  'level3.scene3.keyHint': 'Tap a choice or press 1–3',
+  'level3.scene3.step1.prompt':
+    'Fallen grape scraps and dry leaves lie under the vine. What goes into the compost pit?',
+  'level3.scene3.step1.choice.organic': 'Grape scraps and dry leaves only (Biodegradable)',
+  'level3.scene3.step1.choice.plastic_mix': 'Grape scraps mixed with a plastic bottle',
+  'level3.scene3.step1.choice.battery_mix': 'Grape scraps mixed with an old battery',
+  'level3.scene3.step1.praise':
+    'Rich compost ready! Clean wet scraps and dry leaves turn into natural plant food.',
+  'level3.scene3.step1.wrong.plastic_mix':
+    'Plastic never decomposes and leaves microplastics in soil. Keep compost 100% organic!',
+  'level3.scene3.step1.wrong.battery_mix':
+    'Batteries leak toxic chemicals into soil and groundwater. Ask an adult to store them for e-waste drives!',
+
+  'level3.scene3.step2.prompt':
+    'The compost is rich dark soil! How should the fox use it to earn the ripe grapes?',
+  'level3.scene3.step2.choice.feed_vine': 'Spread the compost around the grapevine roots',
+  'level3.scene3.step2.choice.drain': 'Sweep the compost into the roadside drain',
+  'level3.scene3.step2.choice.scatter': 'Leave raw scraps scattered across the trail',
+  'level3.scene3.step2.praise':
+    'Sweet reward! Healthy compost fed the vine, and the fox earned the ripe Kerala grapes!',
+  'level3.scene3.step2.wrong.drain':
+    'Dumping waste into drains causes clogs and wastes nutrients. Feed the vine roots instead!',
+  'level3.scene3.step2.wrong.scatter':
+    'Open dumping attracts pests and smells. Composted soil belongs around plant roots!',
+
+  // Level 3: Feedback & Completion
+  'level3.feedback.retryHint': 'Try again!',
+  'level3.feedback.correctBadge': '+{points} pts',
+  'level3.feedback.wrongBadge': 'Try Again',
+  'level3.complete.winTitle': 'Orchard Mission Complete!',
+  'level3.complete.winSubtitle': 'The fox cleaned the trail, pocketed its wrapper, and composted to earn the grapes!',
+  'level3.complete.scenesCleared': 'Scenes Cleared',
+  'level3.complete.mistakesCount': 'Retries',
+  'level3.complete.nextLevelLocked': 'Next: Level 4 · Home Clean (Unavailable yet)',
+  'level3.complete.nextLevelUnlocked': 'Play Level 4 · Home Clean →',
+  'level3.complete.ecoFact':
+    'Carry dry wrappers until you find a bin, keep plastics & hazards out of compost, and turn fruit scraps into rich soil for plants!',
+
+  // Level 4: Home Clean Challenge — HUD & Rooms
+  'level4.hud.ariaLabel': 'Level 4 Home Clean HUD',
+  'level4.hud.roomProgress': 'Room {current} / {total}',
+  'level4.hud.cleanlinessAria': 'House cleanliness: {percent} percent',
+  'level4.hud.cleanPercent': '{percent}% Clean',
+  'level4.hud.timerLabel': 'Time remaining: {seconds} seconds',
+
+  'level4.room.kitchen.name': 'Kitchen',
+  'level4.room.kitchen.prompt':
+    'Clean the Kerala kitchen! Choose the right bin or safe handling for {item}.',
+  'level4.room.bedroom.name': 'Bedroom',
+  'level4.room.bedroom.prompt':
+    'Tidy the bedroom! Choose the right bin or safe handling for {item}.',
+  'level4.room.bathroom.name': 'Bathroom',
+  'level4.room.bathroom.prompt':
+    'Finish the bathroom! Keep sanitary and hazardous items safely separate for {item}.',
+
+  // Level 4: Named Bins & Safe Handling Actions
+  'level4.bin.biodegradable.label': 'Biodegradable',
+  'level4.bin.biodegradable.short': 'Wet / Compost',
+  'level4.bin.dry_recyclable.label': 'Clean Dry',
+  'level4.bin.dry_recyclable.short': 'HKS Recyclables',
+  'level4.bin.ewaste_safe.label': 'E-Waste Box',
+  'level4.bin.ewaste_safe.short': 'Dry Labeled Box',
+  'level4.bin.sanitary_sealed.label': 'Sanitary (Sealed)',
+  'level4.bin.sanitary_sealed.short': 'Wrapped Separate',
+  'level4.bin.ask_adult.label': 'Ask an Adult',
+  'level4.bin.ask_adult.short': 'Safe Sealed Help',
+
+  // Level 4: 9 Household Items (Kitchen, Bedroom, Bathroom)
+  'level4.item.veg_peels.name': 'Vegetable Peels & Tea Leaves',
+  'level4.item.veg_peels.help':
+    'Hint: Wet kitchen scraps break down naturally—put them in Biodegradable to make home compost!',
+  'level4.item.veg_peels.praise':
+    'Fresh kitchen! Vegetable peels and tea leaves make rich home compost for Kerala plants.',
+  'level4.item.veg_peels.wrong':
+    'Vegetable peels are wet organic waste for Biodegradable compost, not {bin}. Try again!',
+
+  'level4.item.rinsed_milk_packet.name': 'Rinsed Milk Packet',
+  'level4.item.rinsed_milk_packet.help':
+    'Hint: Clean, rinsed, and dried plastic pouches go into Clean Dry recyclables for Haritha Karma Sena!',
+  'level4.item.rinsed_milk_packet.praise':
+    'Sparkling clean! Rinsed and dried milk packets go to Haritha Karma Sena for recycling.',
+  'level4.item.rinsed_milk_packet.wrong':
+    'A rinsed, dry milk packet belongs in Clean Dry recyclables, not {bin}. Give it another go!',
+
+  'level4.item.broken_glass_cup.name': 'Broken Glass Cup',
+  'level4.item.broken_glass_cup.help':
+    'Safety Hint: Never touch broken glass with bare hands! Choose Ask an Adult so it is swept and packed in a sealed box.',
+  'level4.item.broken_glass_cup.praise':
+    'Super safe! Asking an adult to sweep and pack broken glass in a sealed box protects you and waste workers.',
+  'level4.item.broken_glass_cup.wrong':
+    'Never handle broken glass with bare hands or drop it loose in {bin}. Choose Ask an Adult for sealed packing!',
+
+  'level4.item.old_phone_charger.name': 'Broken Phone Charger',
+  'level4.item.old_phone_charger.help':
+    'Hint: Unplugged old chargers are e-waste—store them in a dry labeled E-Waste Box for HKS collection drives!',
+  'level4.item.old_phone_charger.praise':
+    'Smart e-waste care! Storing old chargers in a dry labeled E-Waste Box keeps metals out of landfills.',
+  'level4.item.old_phone_charger.wrong':
+    'Old chargers are electronic waste and belong in the E-Waste Box, not {bin}. Try again!',
+
+  'level4.item.leaking_battery.name': 'Leaking Battery',
+  'level4.item.leaking_battery.help':
+    'Safety Hint: Leaking or corroded batteries contain harmful chemicals—choose Ask an Adult for safe sealed handling!',
+  'level4.item.leaking_battery.praise':
+    'Safety first! Asking an adult to safely seal and store leaking batteries away from heat protects your family.',
+  'level4.item.leaking_battery.wrong':
+    'Never touch a leaking battery with bare hands or put it in {bin}. Choose Ask an Adult for safe handling!',
+
+  'level4.item.scrap_notebooks.name': 'Old Scrap Notebooks',
+  'level4.item.scrap_notebooks.help':
+    'Hint: Clean, dry paper and cardboard belong in Clean Dry recyclables for monthly HKS collection!',
+  'level4.item.scrap_notebooks.praise':
+    'Tidy desk! Clean dry notebooks and cardboard can be recycled into new paper.',
+  'level4.item.scrap_notebooks.wrong':
+    'Dry paper notebooks belong in Clean Dry recyclables, not {bin}. Try again!',
+
+  'level4.item.used_sanitary_pad.name': 'Wrapped Sanitary Pouch',
+  'level4.item.used_sanitary_pad.help':
+    'Hint: Used sanitary items must stay securely wrapped in newspaper or a disposal pouch and go into the separate Sanitary (Sealed) stream.',
+  'level4.item.used_sanitary_pad.praise':
+    'Respectful & hygienic! Keeping wrapped sanitary pouches in a separate sealed stream protects home and worker health.',
+  'level4.item.used_sanitary_pad.wrong':
+    'Wrapped sanitary waste must never mix into {bin}. Keep it sealed in the separate Sanitary (Sealed) stream!',
+
+  'level4.item.expired_medicine_strip.name': 'Expired Medicine Strip',
+  'level4.item.expired_medicine_strip.help':
+    'Safety Hint: Never open, swallow, or flush expired medicines—choose Ask an Adult for medicine take-back or HKS special drives!',
+  'level4.item.expired_medicine_strip.praise':
+    'Safe choice! Asking an adult to store expired medicine strips for pharmacy take-back or HKS drives keeps water clean.',
+  'level4.item.expired_medicine_strip.wrong':
+    'Never open, flush, or toss expired medicines into {bin}. Choose Ask an Adult for safe medicine disposal!',
+
+  'level4.item.rinsed_shampoo_bottle.name': 'Rinsed Shampoo Bottle',
+  'level4.item.rinsed_shampoo_bottle.help':
+    'Hint: Empty, rinsed, and dried plastic toiletry bottles go into Clean Dry recyclables!',
+  'level4.item.rinsed_shampoo_bottle.praise':
+    'Spotless bathroom! Rinsed empty shampoo bottles go straight to Clean Dry recyclables.',
+  'level4.item.rinsed_shampoo_bottle.wrong':
+    'A clean, empty shampoo bottle belongs in Clean Dry recyclables, not {bin}. Try again!',
+
+  // Level 4: Action Panel, Feedback & Completion
+  'level4.panel.helpBtn': 'Help',
+  'level4.panel.helpAria': 'Get a helpful hint for the selected item',
+  'level4.panel.roomCount': '{count} / {total} cleaned',
+  'level4.panel.keyHint': 'Tap an item and a bin, or press 1–5 (H for Help)',
+  'level4.feedback.correctBadge': '+{points} pts',
+  'level4.feedback.roomClearedBadge': 'Room Spotless! +{points} pts',
+  'level4.feedback.wrongBadge': 'Try Again',
+  'level4.feedback.helpBadge': 'Eco Tip',
+  'level4.complete.winTitle': 'Home Clean Super Hero!',
+  'level4.complete.winSubtitle':
+    'All 3 Kerala rooms are sparkling clean and safely sorted before time ran out!',
+  'level4.complete.loseTitle': 'Time Is Up! Great Effort!',
+  'level4.complete.loseSubtitle':
+    'You are getting faster at safe household sorting—try again to earn your Super Hero badge!',
+  'level4.complete.superHeroBadge': 'Home Clean Super Hero Badge Earned!',
+  'level4.complete.roomsCleaned': 'Rooms Cleaned',
+  'level4.complete.nextLevelLocked': 'Next: Level 5 · Plastic Monster (Coming Soon)',
+  'level4.complete.nextLevelUnlocked': 'Play Level 5 · Plastic Monster →',
+  'level4.complete.ecoFact':
+    'At home, compost kitchen scraps, keep dry recyclables clean, store e-waste in a dry box, seal sanitary waste separately, and ask an adult for sharp or hazardous items!',
+
+  // Level 5: Plastic Monster — HUD, Waves & Actions (Ages 13-17, Virtual Haritha Karma Sena)
+  'level5.hud.ariaLabel': 'Level 5 Plastic Monster HUD',
+  'level5.hud.waveProgress': 'Wave {current} / {total}',
+  'level5.hud.monsterLabel': 'Monster {percent}%',
+  'level5.hud.monsterAria': 'Plastic Monster strength: {percent} percent',
+  'level5.hud.monsterWarning': 'Monster surging!',
+  'level5.hud.powerLabel': 'Power {percent}%',
+  'level5.hud.powerAria': 'Cleanup power charge: {percent} percent',
+  'level5.hud.villageClean': 'Village {percent}% Clean',
+  'level5.hud.villageAria': 'Village cleanliness: {percent} percent',
+
+  'level5.wave.wave1.name': 'Market Lane',
+  'level5.wave.wave1.prompt':
+    'Haritha Karma Sena shift — Wave 1! Choose the smartest action for {item}.',
+  'level5.wave.wave2.name': 'Canal & School Road',
+  'level5.wave.wave2.prompt':
+    'The Plastic Monster is escalating — Wave 2! Pick the right action or stream for {item}.',
+  'level5.wave.wave3.name': 'Ward Mini-MCF Surge',
+  'level5.wave.wave3.prompt':
+    'Final Surge — Wave 3! Handle {item} safely to dissolve the Plastic Monster.',
+
+  'level5.action.reduce_refuse.label': 'Reduce / Refuse',
+  'level5.action.reduce_refuse.short': 'Skip single-use',
+  'level5.action.reuse_refill.label': 'Reuse / Refill',
+  'level5.action.reuse_refill.short': 'Use again',
+  'level5.action.clean_dry_plastic.label': 'Clean Dry Plastic',
+  'level5.action.clean_dry_plastic.short': 'Rinse & dry for HKS',
+  'level5.action.biodegradable.label': 'Biodegradable',
+  'level5.action.biodegradable.short': 'Compost at source',
+  'level5.action.ask_adult_hazard.label': 'Ask an Adult',
+  'level5.action.ask_adult_hazard.short': 'HKS hazardous drive',
+
+  // Level 5: 9 Escalating Village Encounters
+  'level5.item.carry_bag_offer.name': 'Single-Use Carry Bag Offer',
+  'level5.item.carry_bag_offer.help':
+    'Hint: Stopping plastic before it enters your home is strongest—choose Reduce / Refuse and use a cloth bag!',
+  'level5.item.carry_bag_offer.praise':
+    'Source power! Refusing single-use carry bags cuts plastic waste before it even starts.',
+  'level5.item.carry_bag_offer.wrong':
+    'Choosing {action} still lets single-use plastic pile up and strengthens the monster. Choose Reduce / Refuse to stop it at the source!',
+
+  'level5.item.rinsed_pet_bottles.name': 'Rinsed & Dried PET Bottles',
+  'level5.item.rinsed_pet_bottles.help':
+    'Hint: Empty PET bottles that are rinsed clean and air-dried go to Clean Dry Plastic for Haritha Karma Sena!',
+  'level5.item.rinsed_pet_bottles.praise':
+    'Cleanup Power charged! Clean, dry PET bottles go to Haritha Karma Sena and Clean Kerala Company for recycling.',
+  'level5.item.rinsed_pet_bottles.wrong':
+    'Rinsed and dried PET bottles belong in Clean Dry Plastic for HKS recycling, not {action}. Recover with the right stream!',
+
+  'level5.item.glass_pickle_jar.name': 'Sturdy Empty Glass Jar',
+  'level5.item.glass_pickle_jar.help':
+    'Hint: Intact glass jars can be washed and refilled for pantry storage—choose Reuse / Refill!',
+  'level5.item.glass_pickle_jar.praise':
+    'Smart circular habit! Washing and reusing sturdy glass jars avoids buying new plastic containers.',
+  'level5.item.glass_pickle_jar.wrong':
+    'An intact glass jar does not need to become waste yet—choose Reuse / Refill instead of {action} to shrink the monster!',
+
+  'level5.item.dried_milk_packet.name': 'Washed & Dried Milk Packet',
+  'level5.item.dried_milk_packet.help':
+    'Hint: Cut, rinse out milk residue, and dry pouches completely before handing them to Clean Dry Plastic for HKS!',
+  'level5.item.dried_milk_packet.praise':
+    'HKS-ready! Clean and dry milk packets are shredded for recycling or road tarring—never burned.',
+  'level5.item.dried_milk_packet.wrong':
+    'Clean, dried milk packets must go to Clean Dry Plastic for HKS monthly collection, not {action}. Try again to recover!',
+
+  'level5.item.banana_leaf_scraps.name': 'Banana Leaves & Canteen Scraps',
+  'level5.item.banana_leaf_scraps.help':
+    'Hint: Wet organic food scraps and banana leaves decompose naturally—choose Biodegradable to compost at source!',
+  'level5.item.banana_leaf_scraps.praise':
+    'Compost boost! Keeping wet banana leaves and scraps in Biodegradable keeps dry plastic clean for HKS.',
+  'level5.item.banana_leaf_scraps.wrong':
+    'Wet banana leaves spoil dry recyclables when sent to {action}. Put them in Biodegradable to compost at source!',
+
+  'level5.item.steel_flask_refill.name': 'Refillable Steel Water Flask',
+  'level5.item.steel_flask_refill.help':
+    'Hint: Refilling a durable steel flask replaces dozens of disposable bottles—choose Reuse / Refill!',
+  'level5.item.steel_flask_refill.praise':
+    'Zero-waste win! Refilling your own steel bottle keeps single-use plastic out of Kerala drains.',
+  'level5.item.steel_flask_refill.wrong':
+    'A durable steel flask is made for Reuse / Refill, not {action}. Pick Reuse / Refill to weaken the monster!',
+
+  'level5.item.single_use_cutlery.name': 'Disposable Plastic Straws & Spoons',
+  'level5.item.single_use_cutlery.help':
+    'Hint: Single-use cutlery is hard to recycle and clogs drains—choose Reduce / Refuse at the stall!',
+  'level5.item.single_use_cutlery.praise':
+    'Cleanup Surge! Refusing disposable straws and cutlery starves the Plastic Monster at its source.',
+  'level5.item.single_use_cutlery.wrong':
+    'Disposable straws and spoons rarely get recycled and grow the monster under {action}. Choose Reduce / Refuse!',
+
+  'level5.item.cracked_cfl_bulb.name': 'Discarded CFL Tube Light',
+  'level5.item.cracked_cfl_bulb.help':
+    'Safety Hint: CFLs contain trace mercury. Never break or handle them bare-handed—choose Ask an Adult for the HKS hazardous drive!',
+  'level5.item.cracked_cfl_bulb.praise':
+    'Safety first! Asking an adult to hand intact CFL bulbs to the HKS hazardous drive protects soil, water, and workers.',
+  'level5.item.cracked_cfl_bulb.wrong':
+    'CFL bulbs contain trace mercury—never touch bare-handed or send to {action}. Choose Ask an Adult for safe hazardous collection!',
+
+  'level5.item.expired_blister_pack.name': 'Expired Medicine Strips & Cell',
+  'level5.item.expired_blister_pack.help':
+    'Safety Hint: Never open, flush, or touch leaking cells bare-handed—choose Ask an Adult for HKS medicine and e-waste drives!',
+  'level5.item.expired_blister_pack.praise':
+    'Village protected! Asking an adult to store expired medicines and batteries for HKS special drives prevents toxic leaks.',
+  'level5.item.expired_blister_pack.wrong':
+    'Expired medicine strips and old cells can leak toxins if placed in {action}. Never handle bare-handed—choose Ask an Adult!',
+
+  // Level 5: Action Panel, Feedback & Completion
+  'level5.panel.helpBtn': 'Eco Hint',
+  'level5.panel.helpAria': 'Get an educational hint for the selected village item',
+  'level5.panel.waveCount': '{count} / {total} handled',
+  'level5.panel.keyHint': 'Tap an item and an action, or press 1–5 (H for Eco Hint)',
+  'level5.feedback.correctBadge': 'Power Up! +{points} pts',
+  'level5.feedback.recoveryBadge': 'Recovered! +{points} pts',
+  'level5.feedback.waveClearedBadge': 'Wave Cleared! +{points} pts',
+  'level5.feedback.wrongBadge': 'Monster +{boost}%',
+  'level5.feedback.helpBadge': 'HKS Hint',
+  'level5.complete.winTitle': 'Village Cleaned! Plastic Monster Dissolved!',
+  'level5.complete.winSubtitle':
+    'As a virtual Haritha Karma Sena member, you cleared all 3 waves and restored your Kerala village!',
+  'level5.complete.loseTitle': 'The Plastic Monster Surged!',
+  'level5.complete.loseSubtitle':
+    'Single-use plastic and unsorted hazards overwhelmed the lane. Use your HKS tips and try again to shrink it!',
+  'level5.complete.hksBadge': 'Virtual Haritha Karma Sena Champion Badge!',
+  'level5.complete.wavesCleared': 'Waves Cleared',
+  'level5.complete.villageCleaned': 'Village Cleaned',
+  'level5.complete.ecoFact':
+    'Refuse single-use plastic, reuse durable containers, rinse and dry plastics for Haritha Karma Sena, compost wet scraps, and ask an adult for hazardous drives!',
+  'complete.allFiveTitle': 'All 5 Eco Missions Complete!',
+  'complete.allFiveSubtitle':
+    'You mastered every Kerala waste-segregation challenge from Bin Master to Plastic Monster. Replay any level anytime!',
 } as const;

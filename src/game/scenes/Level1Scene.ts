@@ -489,6 +489,24 @@ export class Level1Scene extends Phaser.Scene {
           this.scene.start('Level2Scene');
           return;
         }
+        if (mode === 'level3') {
+          this.cancelActiveDrag();
+          this.stopTimer();
+          this.scene.start('Level3Scene');
+          return;
+        }
+        if (mode === 'level4') {
+          this.cancelActiveDrag();
+          this.stopTimer();
+          this.scene.start('Level4Scene');
+          return;
+        }
+        if (mode === 'level5') {
+          this.cancelActiveDrag();
+          this.stopTimer();
+          this.scene.start('Level5Scene');
+          return;
+        }
         this.setMode(mode);
       }),
       EventBus.on('level1-start', ({ seed }) => {

@@ -2,6 +2,17 @@ import type { TranslationKey } from './systems/i18n';
 import type { Level1EndReason, Level1Status } from './systems/level1Engine';
 import type { Level2Choice, Level2LandmarkId, Level2StopId } from './systems/level2Data';
 import type { Level2Status } from './systems/level2Engine';
+import type {
+  Level3ChoiceOption,
+  Level3SceneId,
+  Level3StepId,
+  Level3TrailItemId,
+} from './systems/level3Data';
+import type { Level3Status } from './systems/level3Engine';
+import type { Level4BinId, Level4ItemId, Level4RoomId } from './systems/level4Data';
+import type { Level4EndReason, Level4Status } from './systems/level4Engine';
+import type { Level5ActionId, Level5ItemId, Level5WaveId } from './systems/level5Data';
+import type { Level5EndReason, Level5Status } from './systems/level5Engine';
 import type { StarRating } from './systems/scoring';
 import type { BinId, WasteItemId } from './systems/wasteData';
 
@@ -34,15 +45,92 @@ export interface Level2HudSnapshot {
   };
 }
 
+export interface Level3HudSnapshot {
+  status: Level3Status;
+  sceneId: Level3SceneId;
+  score: number;
+  mistakes: number;
+  completedMilestones: number;
+  totalMilestones: number;
+  progressRatio: number;
+  remainingTrailItems: readonly Level3TrailItemId[];
+  sortedCount: number;
+  totalTrailItems: number;
+  selectedTrailItemId: Level3TrailItemId | null;
+  hasPocketedWrapper: boolean;
+  wrapperDisposed: boolean;
+  compostReady: boolean;
+  grapesEarned: boolean;
+  activeStep?: {
+    stepId: Level3StepId;
+    sceneId: 2 | 3;
+    promptKey: TranslationKey;
+    choices: readonly [Level3ChoiceOption, Level3ChoiceOption, Level3ChoiceOption];
+  };
+}
+
+export interface Level4HudSnapshot {
+  status: Level4Status;
+  endReason: Level4EndReason;
+  currentRoomIndex: number;
+  currentRoomId: Level4RoomId;
+  cleanedRooms: readonly Level4RoomId[];
+  remainingRoomItems: readonly Level4ItemId[];
+  sortedCount: number;
+  totalItems: number;
+  selectedItemId: Level4ItemId | null;
+  score: number;
+  mistakes: number;
+  helpUsedCount: number;
+  timeRemaining: number;
+  totalDuration: number;
+  houseCleanRatio: number;
+  roomCleanRatio: number;
+}
+
+export interface Level5HudSnapshot {
+  status: Level5Status;
+  endReason: Level5EndReason;
+  currentWaveIndex: number;
+  currentWaveId: Level5WaveId;
+  clearedWaves: readonly Level5WaveId[];
+  remainingWaveItems: readonly Level5ItemId[];
+  resolvedCount: number;
+  totalItems: number;
+  selectedItemId: Level5ItemId | null;
+  monsterStrength: number;
+  cleanupPower: number;
+  score: number;
+  mistakes: number;
+  recoveries: number;
+  helpUsedCount: number;
+  villageCleanRatio: number;
+}
+
 export interface GameEventMap {
   // React -> Phaser
-  'navigate-scene': { mode: 'menu' | 'level1' | 'level2' };
+  'navigate-scene': { mode: 'menu' | 'level1' | 'level2' | 'level3' | 'level4' | 'level5' };
   'level1-start': { seed?: number };
   'level1-pause': { paused: boolean };
   'level2-start': { seed?: number };
   'level2-pause': { paused: boolean };
   'level2-choice': { stopId: Level2StopId; choiceIndex: 0 | 1 };
   'level2-continue': Record<string, never>;
+  'level3-start': { seed?: number };
+  'level3-pause': { paused: boolean };
+  'level3-select-item': { itemId: Level3TrailItemId };
+  'level3-sort-item': { itemId: Level3TrailItemId; binId: BinId };
+  'level3-choice': { stepId: Level3StepId; choiceIndex: 0 | 1 | 2 };
+  'level4-start': { durationSec?: number };
+  'level4-pause': { paused: boolean };
+  'level4-select-item': { itemId: Level4ItemId };
+  'level4-sort-item': { itemId: Level4ItemId; binId: Level4BinId };
+  'level4-help': { itemId?: Level4ItemId };
+  'level5-start': Record<string, never>;
+  'level5-pause': { paused: boolean };
+  'level5-select-item': { itemId: Level5ItemId };
+  'level5-action': { itemId: Level5ItemId; actionId: Level5ActionId };
+  'level5-help': { itemId?: Level5ItemId };
   'audio-mute-set': { muted: boolean };
 
   // Phaser -> React
@@ -79,6 +167,70 @@ export interface GameEventMap {
     totalStops: number;
     mistakes: number;
     finalEnergy: number;
+  };
+  'level3-state': Level3HudSnapshot;
+  'level3-feedback': {
+    kind: 'correct' | 'wrong';
+    messageKey: TranslationKey;
+    pointsDelta: number;
+    wrongBinId?: BinId;
+  };
+  'level3-complete': {
+    won: boolean;
+    score: number;
+    stars: StarRating;
+    mistakes: number;
+    scenesCleared: number;
+  };
+  'level4-state': Level4HudSnapshot;
+  'level4-feedback': {
+    kind: 'correct' | 'wrong' | 'help';
+    itemId: Level4ItemId;
+    messageKey: TranslationKey;
+    pointsDelta: number;
+    wrongBinId?: Level4BinId;
+    roomCleared?: boolean;
+    clearedRoomId?: Level4RoomId;
+  };
+  'level4-complete': {
+    won: boolean;
+    reason: Level4EndReason;
+    score: number;
+    stars: StarRating;
+    timeRemaining: number;
+    roomsCleared: number;
+    totalRooms: number;
+    sortedCount: number;
+    totalItems: number;
+    mistakes: number;
+    superHeroBadge: boolean;
+  };
+  'level5-state': Level5HudSnapshot;
+  'level5-feedback': {
+    kind: 'correct' | 'wrong' | 'help';
+    itemId: Level5ItemId;
+    messageKey: TranslationKey;
+    pointsDelta: number;
+    monsterDelta: number;
+    powerDelta: number;
+    wrongActionId?: Level5ActionId;
+    recoveredFromMistake?: boolean;
+    waveCleared?: boolean;
+    clearedWaveId?: Level5WaveId;
+  };
+  'level5-complete': {
+    won: boolean;
+    reason: Level5EndReason;
+    score: number;
+    stars: StarRating;
+    wavesCleared: number;
+    totalWaves: number;
+    resolvedCount: number;
+    totalItems: number;
+    mistakes: number;
+    recoveries: number;
+    villageCleanRatio: number;
+    hksBadge: boolean;
   };
 }
 

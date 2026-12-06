@@ -12,6 +12,7 @@ export interface LevelProgress {
   completed: boolean;
   bestScore: number;
   bestStars: StarRating;
+  badgeEarned?: boolean;
 }
 
 export interface PlayerProgressV1 {
@@ -22,7 +23,7 @@ export interface PlayerProgressV1 {
 }
 
 export type LevelId = 1 | 2 | 3 | 4 | 5;
-export type PlayableLevelId = 1 | 2;
+export type PlayableLevelId = 1 | 2 | 3 | 4 | 5;
 
 export interface LevelCatalogEntry {
   readonly id: LevelId;
@@ -75,7 +76,20 @@ export function isLevelUnlocked(
   if (levelId === 2) {
     return unlockAll === true || progress.levels[1]?.completed === true;
   }
+  if (levelId === 3) {
+    return unlockAll === true || progress.levels[2]?.completed === true;
+  }
+  if (levelId === 4) {
+    return unlockAll === true || progress.levels[3]?.completed === true;
+  }
+  if (levelId === 5) {
+    return unlockAll === true || progress.levels[4]?.completed === true;
+  }
   return false;
+}
+
+export function areAllLevelsCompleted(progress: PlayerProgressV1): boolean {
+  return ([1, 2, 3, 4, 5] as const).every((id) => progress.levels[id]?.completed === true);
 }
 
 function createDefaultProgress(): PlayerProgressV1 {
@@ -123,10 +137,12 @@ function sanitizeProgress(raw: unknown): PlayerProgressV1 {
           : 0;
       const bestStars: StarRating = isValidStarRating(entry.bestStars) ? entry.bestStars : 0;
 
+      const badgeEarned = entry.badgeEarned === true;
       levels[levelId] = {
         completed: Boolean(entry.completed),
         bestScore,
         bestStars,
+        ...(badgeEarned ? { badgeEarned: true } : {}),
       };
     }
   }
@@ -179,15 +195,22 @@ export class ProgressStore {
     }
   }
 
-  recordLevelWin(levelId: number, score: number, stars: StarRating): PlayerProgressV1 {
+  recordLevelWin(
+    levelId: number,
+    score: number,
+    stars: StarRating,
+    options?: { badgeEarned?: boolean },
+  ): PlayerProgressV1 {
     const current = this.load();
     const prev = current.levels[levelId];
     const safeScore = Math.max(0, Math.floor(score));
+    const badgeEarned = prev?.badgeEarned === true || options?.badgeEarned === true;
 
     const updatedLevel: LevelProgress = {
       completed: true,
       bestScore: prev ? Math.max(prev.bestScore, safeScore) : safeScore,
       bestStars: (prev ? Math.max(prev.bestStars, stars) : stars) as StarRating,
+      ...(badgeEarned ? { badgeEarned: true } : {}),
     };
 
     const next: PlayerProgressV1 = {

@@ -1,6 +1,7 @@
 import { t, type Locale } from '../game/systems/i18n';
 import {
   LEVELS_CATALOG,
+  areAllLevelsCompleted,
   isLevelUnlocked,
   type PlayableLevelId,
   type PlayerProgressV1,
@@ -54,12 +55,29 @@ export function LevelSelectScreen({
         </button>
       </header>
 
+      {areAllLevelsCompleted(progress) && (
+        <div
+          className="all-five-select-banner"
+          role="status"
+          data-testid="level-select-all-five-banner"
+        >
+          <span aria-hidden="true">🏆</span>
+          <span>{t('levelSelect.allFiveBanner', undefined, locale)}</span>
+        </div>
+      )}
+
       <div className="level-cards-grid" data-testid="level-cards-grid">
         {LEVELS_CATALOG.map((level) => {
           const saved = progress.levels[level.id];
           const isUnlocked = isLevelUnlocked(level.id, progress, unlockAll);
           const lockedCopyKey =
-            level.id === 2 ? 'levelSelect.completePrev' : 'levelSelect.locked';
+            level.id === 2
+              ? 'levelSelect.completePrev'
+              : level.id === 3
+                ? 'levelSelect.completeLevel2'
+                : level.id === 4
+                  ? 'levelSelect.completeLevel3'
+                  : 'levelSelect.completeLevel4';
 
           return (
             <article
@@ -71,7 +89,11 @@ export function LevelSelectScreen({
                 <span className="level-number">L{level.id}</span>
                 {isUnlocked && saved?.completed ? (
                   <span className="level-completed-badge">
-                    {t('levelSelect.completed', undefined, locale)}
+                    {saved.badgeEarned
+                      ? level.id === 5
+                        ? `🌿 ${t('levelSelect.hksChampionBadge', undefined, locale)}`
+                        : `🦸 ${t('levelSelect.superHeroBadge', undefined, locale)}`
+                      : t('levelSelect.completed', undefined, locale)}
                   </span>
                 ) : !isUnlocked ? (
                   <span className="level-locked-badge" aria-hidden="true">

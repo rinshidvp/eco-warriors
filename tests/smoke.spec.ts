@@ -109,13 +109,17 @@ test.describe('Eco Warriors MVP mobile smoke', () => {
 
     await expect(page.getByTestId('locked-level-2')).toBeDisabled();
     await expect(page.getByTestId('locked-level-2')).toContainText('Complete Level 1 to unlock');
-    await expect(page.getByTestId('locked-level-3')).toContainText('Coming Soon');
+    await expect(page.getByTestId('locked-level-3')).toContainText('Complete Level 2 to unlock');
+    await expect(page.getByTestId('locked-level-4')).toContainText('Complete Level 3 to unlock');
+    await expect(page.getByTestId('locked-level-5')).toContainText('Complete Level 4 to unlock');
 
-    // Visit with ?unlockAll=1 -> Level 2 unlocks without mutating localStorage
+    // Visit with ?unlockAll=1 -> Levels 2-5 unlock without mutating localStorage
     await page.goto('/?unlockAll=1');
     await page.getByTestId('home-play').click();
     await expect(page.getByTestId('play-level-2')).toBeVisible();
-    await expect(page.getByTestId('locked-level-3')).toBeDisabled();
+    await expect(page.getByTestId('play-level-3')).toBeVisible();
+    await expect(page.getByTestId('play-level-4')).toBeVisible();
+    await expect(page.getByTestId('play-level-5')).toBeVisible();
 
     const storedProgress = await page.evaluate(() =>
       window.localStorage.getItem('eco_warriors_progress_v1'),
